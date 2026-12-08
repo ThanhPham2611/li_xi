@@ -1,0 +1,170 @@
+# ================== DANH SÁCH SẢN PHẨM ==================
+# THỨ TỰ trong file = thứ tự hiển thị trên web (mục "Nổi bật").
+# CÁCH GHI:
+#  - Mỗi sản phẩm cách nhau bằng một dòng chỉ có ---
+#  - Dòng "Ảnh:" = tên file ảnh trong thư mục images (nhiều ảnh cách nhau dấu phẩy, ảnh đầu là ảnh bìa)
+#  - Phần còn lại: GHI TỰ DO hoặc DÁN NGUYÊN TIN NHẮN ZALO. Trang web tự tìm giá, kích thước, loại...
+#  - Nhãn (luôn được ưu tiên):
+#       Tên:   Giá:   Kích thước:   Quy cách:   Loại: (nhiều loại cách dấu phẩy)
+#       Nhãn: Best seller          → hiện nhãn nổi bật trên ảnh
+#       Set: 6                      → 1 set có 6 cái (không biết thì bỏ dòng này, ghi "Quy cách: 1 set")
+#       Bán theo: cái               → khách nhập số cái thay vì số set (mặc định bán theo set)
+#       Mẫu: file.jpg | Tên mẫu | mô tả  → mỗi dòng = 1 card riêng trên web (thay cho dòng Ảnh:)
+#       Bảng giá: 1 set: 600đ/cái | 150 set: 520đ/cái | ...
+#                 (mức "từ N set"; mức đầu là 1 = không bắt mua tối thiểu; giá ghi /cái hoặc /set)
+#  - Không có giá → hiển thị "Liên hệ".
+#  - LƯU Ý: file này được đưa lên web công khai. KHÔNG ghi giá nhập vào đây
+#    (kể cả dòng #). Giá nhập ghi ở file gia-nhap.txt (không được đưa lên Vercel).
+#
+# Dữ liệu lấy từ nhóm Zalo "Tổng kho phụ kiện trang trí Haluna" (bộ hàng ngày 05/12/2026).
+# Giá bán = giá nhập × 2.
+# =========================================================
+
+Mẫu: zalo/nhu-cat-1.jpg | Tết Cổ Truyền Tem Xưa | 6 bao đỏ có tem tranh dân gian: mâm ngũ quả, ngựa, cá chép, phố làng.
+Mẫu: zalo/nhu-cat-2.jpg | Đinh Mùi Khai Phúc | 6 bao đỏ vẽ dê trắng hoa văn, dải lụa nhiều màu, hoa mai, trăng.
+Tên: Lì xì nhũ cát 2 mặt
+Nhãn: Best seller
+Kích thước: 9 × 17 cm
+Quy cách: 1 set 6 cái
+Set: 6
+Bảng giá: 1 set: 18.000đ/set | 50 set: 17.000đ/set | 100 set: 16.000đ/set | 300 set: 15.000đ/set | 600 set: 14.400đ/set | 1200 set: 14.000đ/set
+Loại: Ép kim / nhũ vàng, Truyền thống
+2 mẫu siêu đẹp: Tết Cổ Truyền và Đinh Mùi Khai Phúc. Giấy nhũ cát lấp lánh cả 2 mặt. Chọn mẫu thoải mái, được cộng dồn số lượng.
+
+---
+
+Mẫu: zalo/nhu-trung-1.jpg | Nhũ Kim Tuyến Tết Phúc Lộc | Ảnh thật 3 bao đỏ kim tuyến, ép chữ Tết, Phúc, Lộc, hoa và chim én.
+Mẫu: zalo/nhu-trung-2.jpg | Nhũ Kim Tuyến Mộc Ấn Vàng | Ảnh thật 6 bao đỏ đô kim tuyến, có tem tròn vàng ghi Lộc, Tài, Phúc.
+Tên: Lì xì nhũ trung Phúc Lộc Tết
+Nhãn: Best seller
+Kích thước: 9 × 17 cm
+Quy cách: 1 set 6 cái
+Set: 6
+Bảng giá: 1 set: 16.000đ/set | 50 set: 15.400đ/set | 100 set: 15.000đ/set | 300 set: 14.000đ/set | 600 set: 13.600đ/set | 1800 set: 13.000đ/set
+Loại: Ép kim / nhũ vàng
+Giấy nhũ 2 mặt sang trọng. Mẫu hot, nhận đặt trước. Được cộng dồn số lượng các mẫu.
+
+---
+
+Mẫu: zalo/vuong-2.jpg | Dê Trắng Sóng Mây | Ảnh thật 6 bao vuông đỏ có dê trắng phi trên sóng mây, nhãn xanh lục thư pháp.
+Mẫu: zalo/vuong-1.jpg | Bé Áo Dài Chào Tết | 6 bao vuông pastel có bé chibi áo dài: Hello Tết, Tết Vui Vẻ, Em Chào Tết.
+Mẫu: zalo/vuong-3.jpg | Phượng Lân Cá Chép Cổ Phong | Ảnh thật 6 bao vuông đỏ có phượng, rồng, hạc, cá chép, lân, lầu gác, trăng.
+Mẫu: zalo/vuong-4.jpg | Tết Hoa Nét Vàng | Ảnh thật 6 bao vuông đỏ có hoa nét vàng: Tết Đoàn Viên, Sum Vầy, Như Ý, Đong Đầy.
+Mẫu: zalo/vuong-5.jpg | Mâm Tết Tối Giản | Ảnh thật 6 bao vuông đỏ có nét vẽ kem: dưa hấu, khay mứt, bánh chưng, giò lụa.
+Mẫu: zalo/vuong-6.jpg | Lân Đỏ Cát Tường Vuông | Ảnh thật 6 bao vuông đỏ có đầu lân hoạt hình, cuộn Bình An, Phát Tài, Tân Niên Đại Cát.
+Mẫu: zalo/quat-10-canh-1.jpg | Thư Pháp Sắc Màu | 6 bao vuông 6 màu, nhãn giấy dó thư pháp Đại Cát, Phát Tài, An Khang, Như Ý.
+Tên: Lì xì vuông mini 8x8
+Kích thước: 8 × 8 cm
+Quy cách: 1 set 6 cái
+Set: 6
+Bảng giá: 1 set: 600đ/cái | 150 set: 520đ/cái | 500 set: 480đ/cái | 1000 set: 440đ/cái | 2000 set: 420đ/cái
+Loại: Truyền thống, Hoạt hình
+Đủ 7 bộ, 42 mẫu, mỗi bộ 6 mẫu. Nhỏ xinh, hợp để mừng tuổi các bé hoặc gói tiền lẻ. Chọn mẫu thoải mái, được cộng dồn số lượng.
+
+---
+
+Mẫu: zalo/thiet-ke-c150-7.jpg | Dê Chất Hottrend 2027 | 6 bao nhiều màu có dê đeo kính đen, câu vui "Sít Rịt", "Hẹ Hẹ Hẹ", "Tiền Vô Như Ước".
+Mẫu: zalo/thiet-ke-c150-1.jpg | Dê Vàng Kem Tối Giản | 6 bao đỏ in dê chibi màu kem: "Happy Goat Year", "A Little Wish", họa tiết lặp.
+Mẫu: zalo/thiet-ke-c150-2.jpg | Dê Con Chúc Mừng Năm Mới | 6 bao đỏ có dê con hoạt hình, sao, thỏi vàng, pháo hoa, "Chúc Mừng Năm Mới".
+Mẫu: zalo/thiet-ke-c150-3.jpg | Gấm Hoa Sắc Xuân | 3 bao đỏ dài kín hoa, cá chép, chim sẻ, nhãn Như Ý, Bình An, Phú Quý.
+Mẫu: zalo/thiet-ke-c150-4.jpg | Gấm Hoa Phú Quý | 3 bao đỏ có hoa nét vàng kem, mẫu đơn và sen, nhãn Phú Quý, Tài Lộc, Vẹn Tròn.
+Mẫu: zalo/thiet-ke-c150-5.jpg | Dê Áo Dài Cát Tường | 6 bao đỏ có dê chibi mặc áo dài, chữ vàng May Mắn, Vạn Sự Như Ý, Phúc Lộc.
+Mẫu: zalo/thiet-ke-c150-6.jpg | Tết Sum Vầy Gia Đình | 6 bao có tranh gia đình gói bánh chưng, chơi mai, du xuân, chữ An Yên, Đoàn Viên.
+Mẫu: zalo/thiet-ke-c150-8.jpg | Tết Đoàn Viên Thiếu Nhi | 6 bao viền màu có bé chibi áo dài, ông bà, chữ Học Hành Tấn Tới, Tài Lộc.
+Mẫu: zalo/thiet-ke-c150-9.jpg | Gấm Hoa Chỉ Vàng | 6 bao đỏ có hoa nét mảnh vàng: mộc lan, sen, trúc, hoa đào, chữ "Tết" cách điệu.
+Mẫu: zalo/thiet-ke-c150-10.jpg | Gấm Vóc Non Sông | 6 bao kiểu tem du lịch có cảnh Việt Nam: Hà Nội, Huế, Sài Gòn, Hạ Long, núi đèo.
+Mẫu: zalo/thiet-ke-c150-11.jpg | Đón Xuân Rinh Lộc | 6 bao đỏ có nét vẽ vàng kem: cổng, sách, hạc, sen, túi tiền, chữ chúc Tết.
+Tên: Lì xì thiết kế giấy C150 cán màng
+Kích thước: 8 × 16 cm
+Quy cách: 1 set
+Bán theo: cái
+Bảng giá: 1 cái: 1.600đ/cái | 500 cái: 1.400đ/cái | 1000 cái: 1.180đ/cái | 3000 cái: 1.120đ/cái | 5000 cái: 1.060đ/cái | 10000 cái: 980đ/cái | 30000 cái: 920đ/cái | 50000 cái: 840đ/cái
+Loại: Giấy mỹ thuật, Con giáp
+11 bộ thiết kế mới 2027: Gấm Hoa, Đón Xuân Bình Lộc, Tết Đoàn Viên, Gấm Vóc Non Sông, Dê vui nhộn… Giấy C150 cán màng dày dặn, sang trọng. Chọn mẫu thoải mái, được cộng dồn số lượng.
+
+---
+
+Mẫu: zalo/truyen-thong-1.jpg | Bảng mẫu C-01 → C-10 · Dê vàng | 10 bao đỏ có dê vàng cổ điển: Phú Quý, Tam Dương Khai Thái, Đinh Mùi Khai Phú.
+Mẫu: zalo/truyen-thong-2.jpg | Bảng mẫu C-11 → C-20 · Dê phúc lộc | 10 bao có dê vàng và dê chibi: Đại Phát, Tết Con Dê, Mở Bao Nhận Lộc.
+Mẫu: zalo/truyen-thong-4.jpg | Bảng mẫu C-31 → C-40 · Thần Tài | 10 bao Thần Tài chibi, Phúc Lộc Thọ Tài, Ngũ Phúc Lâm Môn, nền vàng đỏ.
+Mẫu: zalo/truyen-thong-5.jpg | Bảng mẫu C-41 → C-50 · Phúc Lộc Tài | 10 bao Thần Tài, chú tiểu, chữ Phúc, Lộc, Tài thư pháp, Lộc Tài Phát Đạt.
+Mẫu: zalo/truyen-thong-6.jpg | Bảng mẫu C-51 → C-60 · Thần Tài vui | 10 bao Thần Tài hoạt hình đi xe, DJ, "Thần Tài Đến", "Khai Xuân Phát Đạt".
+Mẫu: zalo/truyen-thong-7.jpg | Bảng mẫu C-61 → C-70 · Thư pháp vàng | 10 bao đỏ nhũ vàng có thuyền buồm, cá chép, lân, đèn lồng, chữ Lộc, Tài, Như Ý.
+Mẫu: zalo/truyen-thong-8.jpg | Bảng mẫu C-71 → C-80 · Công cá phượng | 10 bao đỏ vàng có chim công, cá koi, phượng hoàng, sen, Tiền Vô Như Nước.
+Mẫu: zalo/truyen-thong-9.jpg | Bảng mẫu C-81 → C-90 · Phúc Lộc Thọ | 10 bao đỏ vàng có đèn lồng, đầu lân, sen vàng; 3 mẫu tròn Phúc, Lộc, Thọ.
+Mẫu: zalo/truyen-thong-10.jpg | Bảng mẫu C-91 → C-100 · Tấn Tài Tấn Lộc | 10 bao có thỏi vàng, cây tiền, chữ vui "Get Rich", công trắng, sen hồng.
+Mẫu: zalo/truyen-thong-11.jpg | Bảng mẫu C-101 → C-110 · Tết sum vầy | 10 bao tranh gia đình Việt: Sắc Xuân, Tết Đoàn Viên, Du Xuân Đón Tết.
+Mẫu: zalo/truyen-thong-12.jpg | Bảng mẫu C-111 → C-120 · Tết gia đình | 10 bao tranh Tết quê: Chợ Tết, Vị Tết, Tết Rộn Ràng, Tết Gia Đình.
+Mẫu: zalo/truyen-thong-13.jpg | Bảng mẫu C-121 → C-130 · Tết an nhiên | 10 bao tranh Tết: Tết 3 Miền, Tết Về Nhà, Vui Tết, Tết Ấm No.
+Mẫu: zalo/truyen-thong-14.jpg | Bảng mẫu C-131 → C-136 · Tết Nhà | 6 bao ngang có tranh quê Việt ngày Tết, cùng chữ "Tết Nhà", gói bánh, chợ nổi.
+Mẫu: zalo/truyen-thong-15.jpg | Bảng mẫu C-137 → C-144 · Hoạt hình | 8 bao có nhân vật hoạt hình nổi 3D, nền pastel xanh, vàng, hồng.
+Mẫu: zalo/truyen-thong-16.jpg | Bảng mẫu C-145 → C-151 · Hoạt hình xinh | 7 bao hoạt hình nổi 3D tông pastel.
+Mẫu: zalo/truyen-thong-17.jpg | Bảng mẫu C-152 → C-161 · Dê chất chơi | 10 bao dê chibi sành điệu: "Đã Lì Xì", "Tiến Mãi", "Mãi Giàu Mãi Đỉnh".
+Mẫu: zalo/truyen-thong-18.jpg | Bảng mẫu C-162 → C-171 · Hoa Tết | 10 bao hoa: mẫu đơn xanh, cẩm tú cầu, sen, hướng dương, cỏ bốn lá, Tết An Khang.
+Mẫu: zalo/truyen-thong-19.jpg | Bảng mẫu C-172 → C-177 · Linh Dương | 6 bao ngang có dê trắng sang trọng: Linh Dương Cát Tường, Vượng Tài, Đắc Lộc.
+Tên: Lì xì truyền thống 2027
+Quy cách: 1 set
+Loại: Truyền thống
+Bộ sưu tập bảng mẫu lì xì 2027 với hàng trăm mẫu: con giáp, hoa mai, đào, phúc lộc, hoạt hình. Xem 19 bảng mẫu trong ảnh và nhắn mã mẫu (C-xx) để đặt.
+
+---
+
+Mẫu: zalo/xep-ngan-1.jpg | Xếp Ngăn Lân Cát Tường | Bao xếp ngăn cầm tay có đầu lân đỏ trắng đính đá, cán xanh, tua Lộc; 2/6/10 ngăn.
+Mẫu: zalo/xep-ngan-2.jpg | Xếp Ngăn Hoạt Hình | Bao xếp ngăn cầm tay có nhân vật hoạt hình nổi 3D, cán vàng "Happy"; 6/10 ngăn.
+Mẫu: zalo/xep-ngan-3.jpg | Thần Tài Xếp Ngăn · Mở Ngăn | 2 bao Thần Tài Lộc Tài, một gập một trải dài nhiều ngăn đỏ.
+Mẫu: zalo/xep-ngan-4.jpg | Lân Cát Tường · Mở Ngăn | 2 bao đầu lân, một gập một trải dài các ngăn đỏ, nền vàng đỏ.
+Mẫu: zalo/xep-ngan-5.jpg | Thần Tài Lộc Tài Cầm Tay | Cận cảnh bao xếp ngăn Thần Tài chibi đeo kính, chữ Lộc Tài xanh ngọc, cán xanh.
+Mẫu: zalo/xep-ngan-6.jpg | Thần Tài Trải Ngăn Bàn Tết | Bao Thần Tài trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
+Mẫu: zalo/xep-ngan-7.jpg | Lân Trải Ngăn Bàn Tết | Bao đầu lân trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
+Mẫu: zalo/xep-ngan-8.jpg | Dê Đại Cát · Mở Ngăn | 2 bao dê chibi đội đầu lân đeo kính, một gập một trải dài các ngăn.
+Mẫu: zalo/xep-ngan-9.jpg | Xếp Ngăn Dê Đại Cát | Cận cảnh bao xếp ngăn dê đội đầu lân nháy mắt, cán xanh, tua Lộc.
+Mẫu: zalo/xep-ngan-10.jpg | Dê Đại Cát Trải Ngăn | Bao dê đội đầu lân trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
+Tên: Lì xì xếp ngăn
+Quy cách: 1 set
+Loại: Con giáp, Hoạt hình
+Bao lì xì nhiều ngăn kéo ra như chiếc quạt, độc đáo, bất ngờ khi mở. Các mẫu: Lân Cát Tường, Thần Tài, Hoạt Hình, Dê Đại Cát.
+
+---
+
+Mẫu: zalo/gieo-que-1.jpg | Quẻ Lân Lộc Phát | 2 hộp gieo quẻ lân "Phát Lộc Phát Tài", "Đại Cát Đại Lợi" kèm 12 que con giáp.
+Mẫu: zalo/gieo-que-2.jpg | Quẻ Dê Phát Lộc | 2 hộp "Gieo Quẻ Phát Lộc", dê chibi đội đầu lân, kèm que 12 con giáp.
+Mẫu: zalo/gieo-que-3.jpg | Quẻ Lân Phú Quý | 2 hộp "Phát Tài Phát Lộc", đầu lân trắng đỏ chân thực, kèm que con giáp.
+Mẫu: zalo/gieo-que-4.jpg | Quẻ Hoạt Hình Bất Ngờ | 2 túi "Gieo Quẻ Bất Ngờ", "Niềm Vui Hạnh Phúc" kèm que hoạt hình pastel.
+Mẫu: zalo/gieo-que-5.jpg | Quẻ Dê Phát Tài | 2 túi "Khai Xuân Đắc Tài", "Gieo Quẻ Phát Lộc" vẽ dê chibi, kèm que con giáp.
+Mẫu: zalo/gieo-que-6.jpg | Quẻ Thần Tài | 2 túi Thần Tài chibi "Gieo Quẻ Phát Lộc", "Khai Xuân Đắc Tài", kèm que con giáp.
+Tên: Lì xì gieo quẻ đầu năm
+Quy cách: 1 set
+Loại: Con giáp
+Rút quẻ lấy lộc vui đầu năm. Các mẫu: Quẻ Lân Lộc Phát, Quẻ Dê Phát Lộc, Quẻ Lân Phú Quý, Quẻ Hoạt Hình, Quẻ Dê Phát Tài, Quẻ Thần Tài.
+
+---
+
+Mẫu: zalo/quat-10-canh-4.jpg | Quạt Mây Vàng 10 Cánh | Ảnh thật quạt xòe 10 cánh bao đỏ, có họa tiết mây tròn vàng, cán nhựa vàng.
+Mẫu: zalo/quat-10-canh-2.jpg | Quạt Lì Xì Lân Đại Cát | Ảnh thật quạt bao đỏ gấp lại, mặt đầu lân "Đại Cát Đại Lợi", có tua rua đỏ.
+Mẫu: zalo/quat-10-canh-3.jpg | Quạt Lì Xì Lân · Mở Ngăn | Cùng bộ quạt lân, mở một ngăn đựng tiền, có tua rua đỏ.
+Tên: Lì xì quạt 10 cánh
+Quy cách: 1 set
+Loại: Truyền thống
+Bao lì xì xòe thành quạt 10 cánh, mở ra rất bắt mắt, làm quà tặng ấn tượng ngày Tết.
+
+---
+
+Mẫu: zalo/5d-gia-theu-1.jpg | Xuân Hỷ Cát Tường | 6 bao đỏ: hạc, cá chép, chim én, cây tùng, mẫu đơn, sóng mây kiểu cổ điển.
+Mẫu: zalo/5d-gia-theu-2.jpg | Thần Tài Thêu Nổi · Bảng 3 | 6 bao Thần Tài chibi giả thêu nổi, nền đỏ/vàng/xanh dương/xanh lá/cam/hồng.
+Mẫu: zalo/5d-gia-theu-3.jpg | Dê Len Thêu Nổi · Bảng 2 | 6 bao đỏ có chữ thư pháp vàng, dê len chibi mặc áo dài.
+Mẫu: zalo/5d-gia-theu-4.jpg | Dê Nỉ Sắc Màu · Bảng 1 | 6 bao giả nỉ nhiều màu, chữ Phúc/An Khang/Tấn Tài, dê con đáng yêu.
+Tên: Lì xì 5D giả thêu
+Quy cách: 1 set
+Loại: Dập nổi, Con giáp
+Hiệu ứng 5D giả thêu nổi khối, họa tiết rực rỡ: Vạn Sự Như Ý, Phúc, An Khang, Đại Cát Đại Lợi, Tấn Tài…
+
+---
+
+Mẫu: zalo/chibi-1.jpg | Chibi Dê Múa Lân · Bảng A | 18 bao cắt hình dê chibi đội đầu lân, cầm thỏi vàng và câu đối Lộc, Tài.
+Mẫu: zalo/chibi-2.jpg | Chibi Dê Tinh Nghịch · Bảng B | 18 bao cắt hình cừu bông chibi đeo kính, "Lucky", "Rich", "2027", túi Tài.
+Mẫu: zalo/chibi-3.jpg | Chibi Thần Tài · Bảng C | 18 bao cắt hình Thần Tài chibi, túi Lộc, mèo thần tài, quả quýt, thỏi vàng.
+Mẫu: zalo/chibi-4.jpg | Chibi Hoạt Hình · Bảng D | 18 bao cắt hình nhân vật hoạt hình dễ thương, nhiều màu pastel.
+Tên: Lì xì Chibi phản quang
+Quy cách: 1 set
+Loại: Hoạt hình
+Đủ 4 bảng mẫu A, B, C, D. Bao cứng cáp, in phản quang lấp lánh, hình chibi đáng yêu, các bé rất thích.

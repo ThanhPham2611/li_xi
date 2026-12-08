@@ -1,0 +1,89 @@
+// Chạy: node test/parse.test.mjs
+import assert from 'node:assert/strict';
+import { findPrices, parseProducts, parseShop } from '../js/parse.js';
+
+assert.deepEqual(findPrices('35k'), [35000]);
+assert.deepEqual(findPrices('35.000đ'), [35000]);
+assert.deepEqual(findPrices('giá 35,000 vnđ'), [35000]);
+assert.deepEqual(findPrices('1tr2'), [1200000]);
+assert.deepEqual(findPrices('1 triệu'), [1000000]);
+assert.deepEqual(findPrices('1.5tr'), [1500000]);
+assert.deepEqual(findPrices('size 17x8cm'), []);
+
+const [a, b, c] = parseProducts(`
+# ghi chú bị bỏ qua
+Ảnh: a1.jpg, a2.jpg
+Tên: Lì xì Mã Đáo
+Giá: 35k / xấp
+Kích thước: 17 x 8 cm
+---
+Ảnh: b.jpg
+🧧 Mẫu lì xì Đinh Mùi dập nổi ép kim siêu sang
+Kích thước 16x9cm, 10 cái/xấp
+Giá lẻ 45.000đ, sỉ từ 10 xấp 40k
+---
+Mẫu vải gấm cao cấp, inbox để báo giá
+`);
+
+assert.equal(a.name, 'Lì xì Mã Đáo');
+assert.deepEqual(a.images, ['a1.jpg', 'a2.jpg']);
+assert.equal(a.price, 35000);
+assert.equal(a.size, '17 x 8 cm');
+
+assert.equal(b.name, 'Mẫu lì xì Đinh Mùi dập nổi ép kim siêu sang');
+assert.equal(b.price, 45000);
+assert.deepEqual(b.otherPrices, [40000]);
+assert.equal(b.size, '16 × 9 cm');
+assert.equal(b.pack, '10 cái/xấp');
+assert.ok(b.tags.includes('Dập nổi') && b.tags.includes('Ép kim / nhũ vàng') && b.tags.includes('Con giáp'));
+
+assert.equal(c.price, null);
+assert.ok(c.tags.includes('Vải / gấm'));
+
+assert.deepEqual(parseShop('Tên shop: Lì Xì An Khang\nZalo: 0901234567\n# SĐT: bỏ qua'), { name: 'Lì Xì An Khang', zalo: '0901234567' });
+
+console.log('parse.test: OK');
+assert.deepEqual(parseProducts('Mẫu mới nhưng dễ dùng 20k')[0].tags, []);
+console.log('parse.test (tags): OK');
+assert.deepEqual(parseProducts('Tên: A\nLoại: Giấy mỹ thuật\nMẫu Gấm Hoa')[0].tags, ['Giấy mỹ thuật']);
+console.log('parse.test (explicit tags): OK');
+{
+  const [p] = parseProducts('Tên: X\nGiá: 600đ/cái\nTừ 900 cái: 520đ/cái');
+  assert.equal(p.price, 600); assert.equal(p.unit, 'cái'); assert.deepEqual(p.otherPrices, []);
+  console.log('parse.test (unit): OK');
+}
+{
+  const [v, n] = parseProducts(`Tên: Vuông
+Set: 6
+Bảng giá: 150 set: 520đ/cái | 50 set: 600đ/cái | 2000 set: 420đ/cái
+Nhãn: Best seller
+---
+Tên: Nhũ
+Set: 6
+Bảng giá: 30 set: 18.000đ/set | 50 set: 17.000đ/set`);
+  assert.deepEqual(v.tiers.map((t) => [t.min, t.set]), [[50, 3600], [150, 3120], [2000, 2520]]);
+  assert.equal(v.price, 3600); assert.equal(v.unit, 'set'); assert.equal(v.minSets, 50); assert.equal(v.badge, 'Best seller');
+  assert.deepEqual(n.tiers.map((t) => t.set), [18000, 17000]);
+  assert.equal(n.tiers[1].set * 7, 119000); // tính tiền bằng giá set, không lệch số lẻ
+  console.log('parse.test (tiers): OK');
+}
+{
+  const [c, u, v] = parseProducts(`Tên: C150
+Bán theo: cái
+Bảng giá: 1 cái: 1.600đ/cái | 500 cái: 1.400đ/cái
+---
+Tên: Không rõ set
+Bảng giá: 1 set: 600đ/cái | 2 set: 20.000đ/set
+---
+Tên: Nhũ
+Set: 6
+Bảng giá: 1 set: 18.000đ/set
+Mẫu: a.jpg | Tết Cổ Truyền | 6 mẫu tem
+Mẫu: b.jpg`);
+  assert.equal(c.sellUnit, 'cái'); assert.deepEqual(c.tiers.map((t) => [t.min, t.set, t.unit]), [[1, 1600, 1600], [500, 1400, 1400]]);
+  assert.deepEqual(u.tiers.map((t) => [t.min, t.set, t.unit]), [[2, 20000, null]]); // /cái mà không biết set mấy cái → bỏ
+  assert.deepEqual(v.images, ['a.jpg', 'b.jpg']);
+  assert.deepEqual(v.variants, [{ image: 'a.jpg', name: 'Tết Cổ Truyền', desc: '6 mẫu tem' }, { image: 'b.jpg', name: 'Nhũ – mẫu 2', desc: '' }]);
+  assert.equal(v.price, 18000); assert.equal(v.unit, 'set');
+  console.log('parse.test (sellUnit/variants): OK');
+}

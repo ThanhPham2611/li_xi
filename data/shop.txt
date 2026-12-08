@@ -1,0 +1,10 @@
+# THÔNG TIN SHOP — sửa phần sau dấu hai chấm. Dòng bắt đầu bằng # là ghi chú, trang web bỏ qua.
+# Facebook: link trang cá nhân/fanpage. Messenger: link m.me/<tên> (nút "Nhắn Messenger").
+
+Tên shop: Lì Xì An Khang
+Slogan: Phong bao đỏ thắm — Gửi trọn lời chúc Xuân Đinh Mùi 2027
+# Zalo: 0396479956
+Số điện thoại: 0396479956
+Địa chỉ: Hà Nội — Ship toàn quốc
+Facebook: https://www.facebook.com/nhungnth.2508
+Messenger: https://m.me/nhungnth.2508
