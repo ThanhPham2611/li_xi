@@ -140,7 +140,7 @@ export function parseProducts(text) {
 
 // shop.txt: "Khóa: giá trị" mỗi dòng
 export function parseShop(text) {
-  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger' };
+  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger', 'link luu don': 'orderUrl', 'anh qr': 'qr' };
   const shop = {};
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^\s*([^#:][^:]*):\s*(.+)$/);
@@ -151,3 +151,10 @@ export function parseShop(text) {
 }
 
 export const formatVnd = (n) => (n == null ? 'Liên hệ' : n.toLocaleString('vi-VN') + 'đ');
+
+/* ---------- Giá theo bậc + giỏ hàng ---------- */
+// Bậc giá áp dụng = bậc có "min" lớn nhất mà vẫn ≤ số lượng; ít hơn bậc đầu thì dùng giá bậc đầu
+export const tierFor = (tiers, q) => tiers.reduce((t, x) => (q >= x.min ? x : t), tiers[0]);
+// Mỗi món tính bậc giá riêng theo số lượng của chính nó
+export const cartTotal = (items) => items.reduce((sum, it) => sum + it.qty * tierFor(it.tiers, it.qty).set, 0);
+export const validPhone = (s) => /^(0|\+84)\d{9}$/.test(String(s).replace(/[\s.-]/g, ''));

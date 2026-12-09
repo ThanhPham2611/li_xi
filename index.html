@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lì Xì Tết Đinh Mùi 2027</title>
   <meta name="description" content="Bao lì xì Tết 2027 đẹp, nhiều mẫu, giá tốt. Đặt hàng nhanh qua Facebook Messenger.">
   <meta name="theme-color" content="#9B1B1B">
@@ -14,6 +14,7 @@
 </head>
 <body>
   <canvas id="petals" aria-hidden="true"></canvas>
+  <canvas id="side-fw" aria-hidden="true"></canvas>
 
   <div class="loader" id="loader" role="status"><div class="loader__env" aria-hidden="true"></div><span>Đang tải…</span></div>
 
@@ -21,28 +22,64 @@
     <canvas id="fireworks" aria-hidden="true"></canvas>
     <div class="lights" id="lights" aria-hidden="true"></div>
 
-    <!-- Cây đào -->
-    <svg class="tree tree--dao" viewBox="0 0 200 260" aria-hidden="true">
-      <g stroke="#4E2A1A" stroke-linecap="round" fill="none">
-        <path d="M60 260 C62 200 50 170 70 130 C85 100 80 70 110 40" stroke-width="10"/>
-        <path d="M68 150 C100 140 130 130 160 100" stroke-width="6"/>
-        <path d="M74 120 C50 100 30 90 14 60" stroke-width="5"/>
-        <path d="M95 70 C120 60 150 60 175 40" stroke-width="4"/>
-        <path d="M110 40 C105 25 112 15 120 6" stroke-width="3"/>
+    <!-- Cành đào -->
+    <svg class="tree tree--dao" viewBox="0 0 220 280" aria-hidden="true">
+      <defs>
+        <linearGradient id="bark" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2E180F"/><stop offset=".55" stop-color="#4E2C1C"/><stop offset="1" stop-color="#6B4129"/></linearGradient>
+        <radialGradient id="petal" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="11"><stop offset="0" stop-color="#C2185B"/><stop offset=".28" stop-color="#EC6A97"/><stop offset=".7" stop-color="#F8BBD0"/><stop offset="1" stop-color="#FFEAF1"/></radialGradient>
+        <linearGradient id="bud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8BBD0"/><stop offset="1" stop-color="#C2185B"/></linearGradient>
+        <g id="pf">
+          <g fill="url(#petal)" stroke="#E4799F" stroke-width=".3"><path id="pp" d="M0 0C-5-2-6.5-8-3-10.6C-1.6-11.5-.4-10.8 0-10C.4-10.8 1.6-11.5 3-10.6C6.5-8 5-2 0 0Z"/><use href="#pp" transform="rotate(72)"/><use href="#pp" transform="rotate(144)"/><use href="#pp" transform="rotate(216)"/><use href="#pp" transform="rotate(288)"/></g>
+          <circle r="1.8" fill="#9C1B4E"/>
+          <path d="M0 0V-4M0 0L3.8-1.2M0 0L2.3 3.2M0 0L-2.3 3.2M0 0L-3.8-1.2M0 0L2.4-3.2M0 0L-2.4-3.2" stroke="#B0285F" stroke-width=".35"/>
+          <g fill="#FFD54F"><circle cy="-4" r=".8"/><circle cx="3.8" cy="-1.2" r=".8"/><circle cx="2.3" cy="3.2" r=".8"/><circle cx="-2.3" cy="3.2" r=".8"/><circle cx="-3.8" cy="-1.2" r=".8"/><circle cx="2.4" cy="-3.2" r=".7"/><circle cx="-2.4" cy="-3.2" r=".7"/></g>
+        </g>
+        <g id="pb"><ellipse cy="-3.5" rx="3" ry="4.6" fill="url(#bud)"/><path d="M-3.2-.5Q0-2.5 3.2-.5L1.4 3H-1.4Z" fill="#5D2A1A"/></g>
+        <path id="pl" d="M0 0Q7-4.2 14 0Q7 4.2 0 0Z"/>
+      </defs>
+      <g stroke="url(#bark)" stroke-linecap="round" fill="none">
+        <path d="M58 280C64 238 48 206 62 170" stroke-width="13"/>
+        <path d="M62 170C72 144 70 118 88 96" stroke-width="9"/>
+        <path d="M88 96C100 80 104 60 116 40C122 28 126 16 128 6" stroke-width="5"/>
+        <path d="M66 160C96 150 128 136 150 116C164 104 178 104 192 112" stroke-width="6"/>
+        <path d="M72 132C54 116 40 96 30 70C26 60 20 54 14 48" stroke-width="5"/>
+        <path d="M100 70C122 62 148 58 176 52C186 48 192 40 196 34" stroke-width="4"/>
+        <g stroke-width="2.2"><path d="M148 58C150 46 150 38 150 30"/><path d="M176 52C190 60 200 70 204 80"/><path d="M116 40C112 30 108 24 106 18"/><path d="M128 136C134 128 136 122 138 118"/><path d="M94 88C92 82 92 76 92 72"/><path d="M40 96C46 88 54 74 60 58"/><path d="M150 116C158 108 164 100 166 96"/><path d="M182 106C186 116 186 122 182 128"/></g>
       </g>
-      <g fill="#F8BBD0"><circle cx="110" cy="40" r="9"/><circle cx="160" cy="100" r="10"/><circle cx="14" cy="60" r="9"/><circle cx="175" cy="40" r="8"/><circle cx="120" cy="8" r="7"/><circle cx="140" cy="115" r="8"/><circle cx="40" cy="92" r="8"/><circle cx="130" cy="58" r="8"/><circle cx="88" cy="78" r="7"/><circle cx="60" cy="110" r="7"/></g>
-      <g fill="#F48FB1"><circle cx="122" cy="34" r="6"/><circle cx="150" cy="90" r="6"/><circle cx="26" cy="72" r="6"/><circle cx="164" cy="48" r="5"/><circle cx="102" cy="132" r="7"/><circle cx="78" cy="58" r="5"/><circle cx="150" cy="62" r="5"/><circle cx="50" cy="128" r="5"/></g>
-      <g fill="#FFF59D"><circle cx="110" cy="40" r="2.5"/><circle cx="160" cy="100" r="2.5"/><circle cx="14" cy="60" r="2.5"/><circle cx="140" cy="115" r="2"/><circle cx="130" cy="58" r="2"/></g>
+      <g stroke="#8D5C40" stroke-linecap="round" fill="none" opacity=".55" stroke-width="1.6"><path d="M55 276C60 238 45 206 59 170C68 146 66 120 85 96"/><path d="M68 156C98 146 126 132 148 113"/></g>
+      <g fill="#2A140C"><ellipse cx="57" cy="214" rx="2.6" ry="4"/><ellipse cx="69" cy="140" rx="2" ry="3"/><ellipse cx="63" cy="246" rx="1.8" ry="3"/></g>
+      <g fill="#7CB342"><use href="#pl" transform="translate(124 46) rotate(30)"/><use href="#pl" transform="translate(160 40) rotate(-40)"/><use href="#pl" transform="translate(172 104) rotate(20)"/><use href="#pl" transform="translate(36 78) rotate(-30)"/><use href="#pl" transform="translate(98 80) rotate(60)"/><use href="#pl" transform="translate(144 126) rotate(-10)"/><use href="#pl" transform="translate(58 104) rotate(40)"/></g>
+      <use href="#pf" transform="translate(118 38) rotate(0) scale(1.15)"/><use href="#pf" transform="translate(150 30) rotate(66.3) scale(1)"/><use href="#pf" transform="translate(176 52) rotate(20.8) scale(1.1)"/><use href="#pf" transform="translate(196 34) rotate(15.2) scale(0.9)"/><use href="#pf" transform="translate(166 96) rotate(52.5) scale(1.2)"/><use href="#pf" transform="translate(190 112) rotate(38.4) scale(1)"/><use href="#pf" transform="translate(138 118) rotate(23.7) scale(1.05)"/><use href="#pf" transform="translate(30 70) rotate(54.1) scale(1.1)"/><use href="#pf" transform="translate(14 48) rotate(54.4) scale(0.95)"/><use href="#pf" transform="translate(52 96) rotate(39.1) scale(1)"/><use href="#pf" transform="translate(92 72) rotate(49.3) scale(1.1)"/><use href="#pf" transform="translate(128 6) rotate(45.8) scale(0.9)"/><use href="#pf" transform="translate(106 18) rotate(58.8) scale(0.85)"/><use href="#pf" transform="translate(78 128) rotate(17.4) scale(1)"/><use href="#pf" transform="translate(204 80) rotate(26.9) scale(0.85)"/><use href="#pf" transform="translate(60 58) rotate(51) scale(0.9)"/><use href="#pb" transform="translate(140 12) rotate(15.8)"/><use href="#pb" transform="translate(200 58) rotate(-35.7)"/><use href="#pb" transform="translate(182 128) rotate(14.7)"/><use href="#pb" transform="translate(22 86) rotate(-2.6)"/><use href="#pb" transform="translate(44 40) rotate(33.8)"/><use href="#pb" transform="translate(100 52) rotate(24.6)"/><use href="#pb" transform="translate(158 64) rotate(-30.2)"/><use href="#pb" transform="translate(210 100) rotate(1)"/><use href="#pb" transform="translate(70 80) rotate(33.9)"/>
     </svg>
 
-    <!-- Cây quất -->
-    <svg class="tree tree--quat" viewBox="0 0 180 240" aria-hidden="true">
-      <path d="M90 190 V150" stroke="#4E2A1A" stroke-width="8"/>
-      <g fill="#2E7D32"><circle cx="90" cy="95" r="62"/><circle cx="48" cy="120" r="34"/><circle cx="132" cy="120" r="34"/><circle cx="90" cy="45" r="34"/></g>
-      <g fill="#43A047"><circle cx="70" cy="80" r="26"/><circle cx="115" cy="70" r="22"/><circle cx="100" cy="125" r="24"/></g>
-      <g fill="#FF9800"><circle cx="60" cy="70" r="7"/><circle cx="110" cy="50" r="7"/><circle cx="130" cy="100" r="7"/><circle cx="85" cy="105" r="7"/><circle cx="40" cy="118" r="7"/><circle cx="145" cy="135" r="7"/><circle cx="95" cy="140" r="7"/><circle cx="72" cy="35" r="6"/><circle cx="118" cy="85" r="6"/><circle cx="62" cy="140" r="6"/></g>
-      <path d="M44 186 h92 l-10 54 h-72z" fill="#C62828"/><rect x="38" y="180" width="104" height="12" rx="3" fill="#F5C451"/>
-      <rect x="76" y="200" width="28" height="22" fill="#F5C451" transform="rotate(45 90 211)"/>
+    <!-- Cành mai -->
+    <svg class="tree tree--mai" viewBox="0 0 220 280" aria-hidden="true">
+      <defs>
+        <radialGradient id="mpg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="12"><stop offset="0" stop-color="#F29A0E"/><stop offset=".3" stop-color="#FFC928"/><stop offset=".75" stop-color="#FFE15A"/><stop offset="1" stop-color="#FFF1A0"/></radialGradient>
+        <linearGradient id="mbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset="1" stop-color="#8DB83A"/></linearGradient>
+        <g id="mf">
+          <g fill="url(#mpg)" stroke="#E8A317" stroke-width=".3"><path id="mp" d="M0 0C-4.8-2-6.4-8-3.7-10.8C-1.6-12.6 1.6-12.6 3.7-10.8C6.4-8 4.8-2 0 0Z"/><use href="#mp" transform="rotate(72)"/><use href="#mp" transform="rotate(144)"/><use href="#mp" transform="rotate(216)"/><use href="#mp" transform="rotate(288)"/></g>
+          <path d="M0 0L0 -3.6M0 0L2.4 -4.1M0 0L3.1 -1.8M0 0L4.7 0M0 0L3.1 1.8M0 0L2.3 4.1M0 0L0 3.6M0 0L-2.4 4.1M0 0L-3.1 1.8M0 0L-4.7 0M0 0L-3.1 -1.8M0 0L-2.3 -4.1" stroke="#F7B500" stroke-width=".45"/>
+          <g fill="#C75B00"><circle cx="0" cy="-3.6" r=".65"/><circle cx="2.4" cy="-4.1" r=".65"/><circle cx="3.1" cy="-1.8" r=".65"/><circle cx="4.7" cy="0" r=".65"/><circle cx="3.1" cy="1.8" r=".65"/><circle cx="2.3" cy="4.1" r=".65"/><circle cx="0" cy="3.6" r=".65"/><circle cx="-2.4" cy="4.1" r=".65"/><circle cx="-3.1" cy="1.8" r=".65"/><circle cx="-4.7" cy="0" r=".65"/><circle cx="-3.1" cy="-1.8" r=".65"/><circle cx="-2.3" cy="-4.1" r=".65"/></g>
+          <circle r="1.5" fill="#7CA83A"/>
+        </g>
+        <g id="mb"><circle cy="-3" r="3.2" fill="url(#mbg)"/><path d="M-2.6-1.2Q0-.2 2.6-1.2L1.2 2.5H-1.2Z" fill="#6B8E23"/></g>
+        <path id="ml" d="M0 0Q7-4.4 15 0Q7 4.4 0 0Z"/>
+      </defs>
+      <g stroke="url(#bark)" stroke-linecap="round" fill="none">
+        <path d="M166 280C158 240 176 210 160 172" stroke-width="13"/>
+        <path d="M160 172C150 146 154 120 134 98" stroke-width="9"/>
+        <path d="M134 98C122 82 120 62 104 44C98 32 96 20 92 8" stroke-width="5"/>
+        <path d="M156 160C126 150 96 140 74 118C60 104 44 104 28 112" stroke-width="6"/>
+        <path d="M150 130C168 114 182 94 192 68C196 58 202 52 208 46" stroke-width="5"/>
+        <path d="M124 74C102 66 76 62 48 54C38 50 30 42 24 34" stroke-width="4"/>
+        <g stroke-width="2.2"><path d="M76 62C74 50 74 42 72 32"/><path d="M48 54C34 60 22 70 16 80"/><path d="M106 46C110 36 114 28 116 20"/><path d="M94 136C88 128 86 122 84 116"/><path d="M128 88C130 82 130 78 130 72"/><path d="M182 98C176 90 170 84 166 78"/><path d="M74 118C66 110 60 102 58 94"/><path d="M40 106C36 116 36 122 40 128"/><path d="M90 64C80 66 70 68 62 70"/></g>
+      </g>
+      <g stroke="#8D5C40" stroke-linecap="round" fill="none" opacity=".55" stroke-width="1.6"><path d="M169 276C162 240 179 210 163 172C153 148 157 122 137 98"/><path d="M152 157C124 147 96 137 76 115"/></g>
+      <g fill="#2A140C"><ellipse cx="166" cy="216" rx="2.6" ry="4"/><ellipse cx="154" cy="140" rx="2" ry="3"/><ellipse cx="162" cy="250" rx="1.8" ry="3"/></g>
+      <g fill="#A3A33A"><use href="#ml" transform="translate(96 50) rotate(-150)"/><use href="#ml" transform="translate(60 40) rotate(210)"/><use href="#ml" transform="translate(40 100) rotate(200)"/><use href="#ml" transform="translate(178 92) rotate(-60)"/><use href="#ml" transform="translate(140 84) rotate(-120)"/><use href="#ml" transform="translate(70 108) rotate(160)"/><use href="#ml" transform="translate(20 48) rotate(-130)"/></g>
+      <use href="#mb" transform="translate(80 20) rotate(-9.4)"/><use href="#mb" transform="translate(20 60) rotate(-33.2)"/><use href="#mb" transform="translate(44 82) rotate(-22.6)"/><use href="#mb" transform="translate(104 128) rotate(18.8)"/><use href="#mb" transform="translate(180 86) rotate(7.4)"/><use href="#mb" transform="translate(214 62) rotate(4.4)"/><use href="#mb" transform="translate(140 58) rotate(-1.7)"/><use href="#mb" transform="translate(36 142) rotate(-21.2)"/><use href="#mb" transform="translate(122 32) rotate(-15.4)"/>
+      <use href="#mf" transform="translate(92 8) rotate(0) scale(0.95)"/><use href="#mf" transform="translate(116 20) rotate(32.2) scale(0.9)"/><use href="#mf" transform="translate(100 40) rotate(22.4) scale(1.1)"/><use href="#mf" transform="translate(72 32) rotate(3.3) scale(1.05)"/><use href="#mf" transform="translate(24 34) rotate(62) scale(0.95)"/><use href="#mf" transform="translate(50 52) rotate(29.4) scale(1.1)"/><use href="#mf" transform="translate(16 80) rotate(37.3) scale(1)"/><use href="#mf" transform="translate(28 112) rotate(33.7) scale(1.1)"/><use href="#mf" transform="translate(40 128) rotate(34) scale(0.9)"/><use href="#mf" transform="translate(58 94) rotate(20.3) scale(1)"/><use href="#mf" transform="translate(84 116) rotate(15.7) scale(1.05)"/><use href="#mf" transform="translate(208 46) rotate(51.4) scale(0.9)"/><use href="#mf" transform="translate(194 66) rotate(10.1) scale(1.1)"/><use href="#mf" transform="translate(166 78) rotate(27.4) scale(1)"/><use href="#mf" transform="translate(130 72) rotate(42.3) scale(1.05)"/><use href="#mf" transform="translate(62 70) rotate(59.5) scale(0.85)"/>
     </svg>
 
     <svg class="lantern lantern--l" viewBox="0 0 60 120" aria-hidden="true"><use href="#lantern"/></svg>
@@ -173,8 +210,9 @@
   </footer>
 
   <div class="fabs">
-    <a class="fab fab--call js-phone" href="#" aria-label="Gọi điện cho shop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg></a>
-    <a class="fab fab--messenger js-messenger" href="#" target="_blank" rel="noopener" aria-label="Nhắn Messenger cho shop"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg></a>
+    <button class="fab fab--cart js-cart" type="button" aria-label="Giỏ hàng"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge js-cart-n" hidden></span></button>
+    <a class="fab fab--call js-phone" href="#" aria-label="Gọi điện cho shop"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg><span class="fab__label">Gọi ngay</span></a>
+    <a class="fab fab--messenger js-messenger" href="#" target="_blank" rel="noopener" aria-label="Nhắn Messenger cho shop"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg><span class="fab__label"><span class="fab__lead">Nhắn </span>Messenger</span></a>
   </div>
 
   <dialog class="modal" id="modal" aria-labelledby="m-name">
@@ -235,9 +273,10 @@
               <thead id="calc-thead"></thead>
               <tbody id="calc-tiers"></tbody>
             </table>
-            <button type="button" class="btn btn--outline calc__copy" id="calc-copy">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg> Sao chép đơn để dán vào Messenger
+            <button type="button" class="btn btn--red calc__add" id="calc-add">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg> Thêm vào giỏ hàng
             </button>
+            <button type="button" class="btn btn--gold calc__add js-cart js-cart-go" id="calc-gocart" hidden>Xem giỏ hàng &amp; đặt mua →</button>
           </section>
 
           <div class="modal__section">
@@ -253,6 +292,65 @@
       </div>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </dialog>
+
+  <dialog class="modal co" id="checkout" aria-labelledby="co-title">
+    <button class="modal__close" type="button" aria-label="Đóng giỏ hàng" data-close><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <form id="co-form" class="co__form" novalidate>
+      <div class="co__scroll">
+        <h3 id="co-title">Giỏ hàng</h3>
+        <ul class="co__items" id="co-items"></ul>
+        <div class="co__empty" id="co-empty" hidden>
+          <p>Giỏ hàng đang trống.</p>
+          <button type="button" class="btn btn--gold" data-close>Xem các mẫu</button>
+        </div>
+        <div class="co__body" id="co-body">
+          <fieldset>
+            <legend>Thông tin nhận hàng</legend>
+            <div class="co__f">
+              <label for="co-name">Họ tên <span aria-hidden="true">*</span></label>
+              <span class="field"><input id="co-name" type="text" autocomplete="name" maxlength="80" required aria-describedby="co-name-err"></span>
+              <small class="co__err" id="co-name-err"></small>
+            </div>
+            <div class="co__f">
+              <label for="co-phone">Số điện thoại <span aria-hidden="true">*</span></label>
+              <span class="field"><input id="co-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" required placeholder="0912 345 678" aria-describedby="co-phone-err"></span>
+              <small class="co__err" id="co-phone-err"></small>
+            </div>
+            <div class="co__f">
+              <label for="co-note">Ghi chú <small>(không bắt buộc)</small></label>
+              <span class="field field--area"><textarea id="co-note" rows="2" maxlength="500" placeholder="Địa chỉ, thời gian nhận hàng…"></textarea></span>
+            </div>
+            <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </fieldset>
+          <fieldset>
+            <legend>Hình thức thanh toán</legend>
+            <label class="pay"><input type="radio" name="pay" value="cod" checked><span><b>Thanh toán khi nhận hàng</b><small>Trả tiền mặt cho shipper (COD)</small></span></label>
+            <label class="pay"><input type="radio" name="pay" value="bank"><span><b>Chuyển khoản trước</b><small>Quét mã QR ngân hàng</small></span></label>
+          </fieldset>
+          <div class="qr" id="co-qr" hidden>
+            <img id="co-qr-img" alt="Mã QR chuyển khoản cho shop" width="240" height="240">
+            <p class="qr__none" id="co-qr-none">Shop sẽ gửi thông tin chuyển khoản qua Messenger/điện thoại.</p>
+            <p>Số tiền: <b id="co-qr-amt"></b></p>
+            <p>Nội dung chuyển khoản: <b id="co-qr-ref"></b></p>
+            <p class="qr__hint">Chuyển khoản xong, bấm <b>"Tôi đã thanh toán"</b> bên dưới.</p>
+          </div>
+          <p class="calc__msg" id="co-msg" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="co__foot" id="co-foot">
+        <div class="co__total"><span>Tổng tiền</span><b id="co-total"></b></div>
+        <button type="submit" class="btn btn--red" id="co-submit">Đặt hàng</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal thanks" id="thanks" aria-labelledby="th-title">
+    <div class="thanks__icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+    <h3 id="th-title">Cảm ơn bạn đã đặt hàng!</h3>
+    <p>Mã đơn <b id="th-id"></b> · Tổng tiền <b id="th-total"></b></p>
+    <p id="th-msg"></p>
+    <button type="button" class="btn btn--red" data-close>Tiếp tục xem mẫu</button>
   </dialog>
 
   <!-- SVG sprites -->
@@ -272,7 +370,8 @@
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></g></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></g></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6"/></symbol>
     <symbol id="i-right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6"/></symbol>
   </svg>
