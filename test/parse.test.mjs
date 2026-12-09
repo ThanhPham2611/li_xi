@@ -1,6 +1,6 @@
 // Chạy: node test/parse.test.mjs
 import assert from 'node:assert/strict';
-import { findPrices, parseProducts, parseShop } from '../js/parse.js';
+import { findPrices, parseProducts, parseShop, tierFor, cartTotal, validPhone } from '../js/parse.js';
 
 assert.deepEqual(findPrices('35k'), [35000]);
 assert.deepEqual(findPrices('35.000đ'), [35000]);
@@ -86,4 +86,15 @@ Mẫu: b.jpg`);
   assert.deepEqual(v.variants, [{ image: 'a.jpg', name: 'Tết Cổ Truyền', desc: '6 mẫu tem' }, { image: 'b.jpg', name: 'Nhũ – mẫu 2', desc: '' }]);
   assert.equal(v.price, 18000); assert.equal(v.unit, 'set');
   console.log('parse.test (sellUnit/variants): OK');
+}
+{
+  assert.deepEqual(parseShop('Link lưu đơn: https://script.google.com/x/exec\nẢnh QR: images/qr.png'), { orderUrl: 'https://script.google.com/x/exec', qr: 'images/qr.png' });
+  const T = [{ min: 50, set: 1800 }, { min: 150, set: 1560 }];
+  assert.equal(tierFor(T, 1).set, 1800); assert.equal(tierFor(T, 150).set, 1560);
+  // mỗi món bậc giá riêng: 150×1560 + 10×1800
+  assert.equal(cartTotal([{ tiers: T, qty: 150 }, { tiers: T, qty: 10 }]), 252000);
+  assert.equal(cartTotal([]), 0);
+  assert.ok(validPhone('0396479956') && validPhone('0396 479 956') && validPhone('+84396479956') && validPhone('039.647.9956'));
+  assert.ok(!validPhone('039647995') && !validPhone('03964799561') && !validPhone('abc') && !validPhone(''));
+  console.log('parse.test (cart): OK');
 }

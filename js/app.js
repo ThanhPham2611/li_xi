@@ -1,4 +1,5 @@
-import { parseProducts, parseShop, stripAccents, formatVnd } from './parse.js';
+import { parseProducts, parseShop, stripAccents, formatVnd, tierFor } from './parse.js';
+import { addToCart, setCartConfig } from './cart.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,8 +20,20 @@ const state = { q: '', min: null, max: null, tags: new Set(), sort: '' };
 
 const hideLoader = () => $('#loader').classList.add('done');
 setTimeout(hideLoader, 3000); // chốt chặn: không bao giờ che trang quá 3s
-$('#lights').innerHTML = '<i></i>'.repeat(26);
-if (!reduceMotion) fireworks();
+$('#lights').innerHTML = '<i></i>'.repeat(40); // mỗi <i> là 1 đoạn dây võng 80px, thừa thì bị cắt
+if (!reduceMotion) {
+  const hero = $('.hero');
+  fireworks($('#fireworks'), hero, () => [hero.clientWidth, hero.clientHeight],
+    (w, h) => [w * (0.2 + Math.random() * 0.6), h * (0.15 + Math.random() * 0.35)],
+    ['#FFD54F', '#FF8A80', '#FFF59D', '#F8BBD0', '#B9F6CA']);
+  // shortcut: chỉ bật khi tải trang ở màn ≥1360px; đổi cỡ cửa sổ sau đó thì spot() tự bỏ lượt khi khe hẹp
+  if (matchMedia('(min-width: 1360px)').matches) fireworks($('#side-fw'), $('#mau'), () => [innerWidth, innerHeight], (w, h) => {
+    const gap = (w - 1140) / 2; // khoảng trống mỗi bên lưới (.shop rộng 1180, đệm 20)
+    if (gap < 110) return null;
+    const x = gap * (0.3 + Math.random() * 0.4);
+    return [Math.random() < 0.5 ? x : w - x, h * (0.18 + Math.random() * 0.5)];
+  }, ['#E53935', '#F5A623', '#D81B60', '#FB8C00', '#C62828']);
+}
 
 init().catch((err) => {
   console.error(err);
@@ -50,6 +63,7 @@ function applyShop(shop) {
   document.querySelectorAll('.js-phone').forEach((a) => (a.href = phone ? `tel:${phone}` : '#'));
   const pretty = phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
   if (phone) document.querySelectorAll('.js-phone-num').forEach((el) => (el.textContent = pretty));
+  setCartConfig({ orderUrl: shop.orderUrl || '', qr: shop.qr || '' });
 }
 
 /* ---------- Filters ---------- */
@@ -276,8 +290,6 @@ modal.addEventListener('keydown', (e) => {
 addEventListener('resize', () => { if (modal.open) goTo(cur, false); });
 
 /* ---------- Tính tiền (theo set hoặc theo cái, không có mức tối thiểu) ---------- */
-// Bậc giá áp dụng = bậc có "min" lớn nhất mà vẫn ≤ số lượng; ít hơn bậc đầu thì dùng giá bậc đầu
-const tierFor = (tiers, q) => tiers.reduce((t, x) => (q >= x.min ? x : t), tiers[0]);
 // Giá/đơn vị bán (t.set) là chuẩn để tính tổng; giá/cái chỉ để hiển thị
 const perPiece = (t, setSize) => Math.round(t.set / setSize);
 {
@@ -322,7 +334,7 @@ function calc() {
   const save = (p.tiers[0].set - t.set) * q;
   $('#calc-save').textContent = save > 0 ? `Tiết kiệm ${formatVnd(save)} so với giá mua lẻ` : '';
   $('#calc-msg').hidden = true;
-  $('#calc-copy').disabled = !q;
+  $('#calc-add').disabled = !q;
   $('#calc-minus').disabled = q <= 1;
   [...$('#calc-tiers').rows].forEach((r, i) => r.classList.toggle('is-on', p.tiers[i] === t));
   $('#calc-quick').querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', Number(c.dataset.n) === q));
@@ -343,20 +355,14 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
-$('#calc-copy').addEventListener('click', async () => {
-  const p = calcP, q = Math.floor(Number(qty.value));
+$('#calc-add').addEventListener('click', () => {
+  const q = Math.floor(Number(qty.value));
   if (!(q >= 1)) return;
-  const t = tierFor(p.tiers, q), u = p.u;
-  const text = `Đặt hàng: ${calcName}\nSố lượng: ${q} ${u}${p.showPcs ? ` (${q * p.setSize} cái)` : ''}\nĐơn giá: ${formatVnd(t.set)}/${u}${p.showPcs ? ` (~${formatVnd(perPiece(t, p.setSize))}/cái)` : ''}\nTổng tiền: ${formatVnd(q * t.set)}`;
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch { // http (không phải https) hoặc trình duyệt cũ: dùng textarea tạm
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
-    modal.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-  }
-  toast('Đã sao chép, dán vào Messenger nhé');
+  const { u, setSize, showPcs, tiers } = calcP;
+  addToCart({ key: calcName, name: calcName, u, setSize: showPcs ? setSize : 0, tiers: tiers.map(({ min, set }) => ({ min, set })) }, q);
+  toast(`Đã thêm ${q} ${u} vào giỏ hàng`);
 });
+$('#calc-gocart').addEventListener('click', () => modal.close()); // nút có class js-cart: cart.js mở giỏ sau khi đóng modal
 
 function openModal(p, start = 0, v = null) {
   const title = v?.name || p.name;
@@ -399,16 +405,16 @@ function petals() {
   let W, H, raf;
   const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
   resize(); addEventListener('resize', resize);
-  const count = innerWidth < 600 ? 16 : 30;
+  const count = innerWidth < 600 ? 6 : 12; // ít, nhỏ: điểm xuyết chứ không che nội dung
   const make = (top) => ({
-    x: Math.random() * W, y: top ? -20 : Math.random() * H, r: (5 + Math.random() * 6) * devicePixelRatio,
-    vy: (0.4 + Math.random() * 0.8) * devicePixelRatio, sway: Math.random() * 6.28, rot: Math.random() * 6.28,
+    x: Math.random() * W, y: top ? -20 : Math.random() * H, r: (3 + Math.random() * 2.5) * devicePixelRatio,
+    vy: (0.3 + Math.random() * 0.45) * devicePixelRatio, sway: Math.random() * 6.28, rot: Math.random() * 6.28,
     vr: (Math.random() - 0.5) * 0.04, c: colors[(Math.random() * colors.length) | 0],
   });
   const list = Array.from({ length: count }, () => make(false));
 
   const drawPetal = (p) => { // hoa 5 cánh nhỏ
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.globalAlpha = 0.85;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c; ctx.globalAlpha = 0.7;
     for (let k = 0; k < 5; k++) { ctx.rotate(1.2566); ctx.beginPath(); ctx.ellipse(0, p.r * 0.55, p.r * 0.38, p.r * 0.6, 0, 0, 6.28); ctx.fill(); }
     ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(0, 0, p.r * 0.18, 0, 6.28); ctx.fill(); ctx.restore();
   };
@@ -425,20 +431,20 @@ function petals() {
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
 }
 
-/* ---------- Pháo hoa trong header ---------- */
-function fireworks() {
-  const cv = $('#fireworks');
-  const hero = cv.parentElement;
+/* ---------- Pháo hoa: trong header và 2 khoảng trống cạnh lưới sản phẩm ---------- */
+// spot(w, h) trả về tâm nổ [x, y] theo px CSS, hoặc null để bỏ lượt
+function fireworks(cv, watch, size, spot, colors) {
   const ctx = cv.getContext('2d');
   const dpr = devicePixelRatio || 1;
   const n = innerWidth < 600 ? 22 : 40; // ít hạt hơn trên điện thoại
-  const colors = ['#FFD54F', '#FF8A80', '#FFF59D', '#F8BBD0', '#B9F6CA'];
   let parts = [], raf = 0, visible = true, last = 0;
-  const resize = () => { cv.width = hero.clientWidth * dpr; cv.height = hero.clientHeight * dpr; };
+  const resize = () => { const [w, h] = size(); cv.width = w * dpr; cv.height = h * dpr; };
   resize(); addEventListener('resize', resize);
 
   const burst = () => {
-    const x = cv.width * (0.2 + Math.random() * 0.6), y = cv.height * (0.15 + Math.random() * 0.35);
+    const at = spot(cv.width / dpr, cv.height / dpr);
+    if (!at) return;
+    const [x, y] = [at[0] * dpr, at[1] * dpr];
     const c = colors[(Math.random() * colors.length) | 0];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.283, v = (1.2 + Math.random() * 1.6) * dpr;
@@ -456,8 +462,12 @@ function fireworks() {
     parts = parts.filter((p) => p.life > 0);
     raf = requestAnimationFrame(tick);
   };
-  // chỉ chạy khi header đang hiện trên màn hình và tab đang mở
-  const sync = () => { cancelAnimationFrame(raf); if (visible && !document.hidden) raf = requestAnimationFrame(tick); };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
+  // chỉ chạy khi vùng theo dõi đang hiện trên màn hình và tab đang mở; dừng thì xoá hạt còn đọng
+  const sync = () => {
+    cancelAnimationFrame(raf);
+    if (visible && !document.hidden) raf = requestAnimationFrame(tick);
+    else { parts = []; ctx.clearRect(0, 0, cv.width, cv.height); }
+  };
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(watch);
   document.addEventListener('visibilitychange', sync);
 }

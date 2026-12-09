@@ -8,3 +8,8 @@ Số điện thoại: 0396479956
 Địa chỉ: Hà Nội — Ship toàn quốc
 Facebook: https://www.facebook.com/nhungnth.2508
 Messenger: https://m.me/nhungnth.2508
+
+# Đặt hàng: link Google Apps Script (xem hướng dẫn trong apps-script/Code.gs). Để trống thì khách không đặt hàng trên web được.
+Link lưu đơn: https://script.google.com/macros/s/AKfycbwOU2kV_JULFR1nojfMrhys-Ih0WL4vTSRNwcsgs9q5r5Tn8iS2lhbE-YbtN-2a9Fkh/exec
+# Ảnh QR chuyển khoản: đặt file ảnh vào thư mục images rồi ghi tên, ví dụ images/qr.png
+Ảnh QR:
