@@ -1,5 +1,5 @@
 import { parseProducts, parseShop, stripAccents, formatVnd, tierFor } from './parse.js';
-import { addToCart, setCartConfig } from './cart.js';
+import { addToCart, setCartConfig, openCheckout, toast } from './cart.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -289,13 +289,9 @@ modal.addEventListener('keydown', (e) => {
 });
 addEventListener('resize', () => { if (modal.open) goTo(cur, false); });
 
-/* ---------- Tính tiền (theo set hoặc theo cái, không có mức tối thiểu) ---------- */
-// Giá/đơn vị bán (t.set) là chuẩn để tính tổng; giá/cái chỉ để hiển thị
+/* ---------- Chọn số lượng + mua (1 giá cố định, theo set hoặc theo cái) ---------- */
 const perPiece = (t, setSize) => Math.round(t.set / setSize);
-{
-  const T = [{ min: 50, set: 1800 }, { min: 150, set: 1560 }];
-  console.assert(tierFor(T, 1).set === 1800 && tierFor(T, 149).set === 1800 && tierFor(T, 150).set === 1560 && tierFor(T, 9999).set === 1560 && perPiece({ set: 17000 }, 6) === 2833, 'tierFor');
-}
+console.assert(perPiece({ set: 15000 }, 6) === 2500, 'perPiece');
 const qty = $('#calc-qty');
 let calcP = null, calcName = '';
 
@@ -304,22 +300,13 @@ function setupCalc(p) {
   // showPcs: chỉ khi bán theo set VÀ biết 1 set mấy cái
   calcP = p.tiers?.length ? { ...p, u, showPcs: u === 'set' && p.setSize > 0 } : null;
   $('#m-calc').hidden = !calcP;
+  $('#m-buy').hidden = !calcP;
+  $('#m-ask').hidden = !!calcP; // chưa có giá → chỉ còn nút nhắn hỏi giá
   if (!calcP) return;
-  const { tiers, setSize, showPcs } = calcP;
-  const n = (x) => x.toLocaleString('vi-VN');
-  $('#calc-title').textContent = `Tính tiền theo ${u}`;
-  $('#calc-label').textContent = `Số ${u}`;
-  $('#calc-hint').textContent = showPcs ? `1 set = ${setSize} cái` : '';
-  $('#calc-pcs-row').hidden = !showPcs;
+  $('#calc-label').textContent = `Số lượng (${u})`;
+  $('#calc-hint').textContent = calcP.showPcs ? `1 set = ${p.setSize} cái` : '';
+  $('#m-note').textContent = calcP.showPcs ? `≈ ${formatVnd(perPiece(p.tiers[0], p.setSize))} / cái` : '';
   qty.min = 1; qty.value = 1;
-  $('#calc-quick').innerHTML = tiers.map((t) => `<button type="button" class="chip" data-n="${t.min}">${n(t.min)} ${u}</button>`).join('');
-  $('#calc-thead').innerHTML = `<tr><th scope="col">Số lượng</th>${showPcs ? '<th scope="col">Giá / cái</th>' : ''}<th scope="col">Giá / ${u}</th></tr>`;
-  $('#calc-tiers').innerHTML = tiers.map((t, i) => {
-    const next = tiers[i + 1];
-    const from = i === 0 ? 1 : t.min;
-    const range = next ? `${n(from)} – ${n(next.min - 1)} ${u}` : `Từ ${n(from)} ${u}`;
-    return `<tr><td>${range}</td>${showPcs ? `<td>${formatVnd(perPiece(t, setSize))}</td>` : ''}<td>${formatVnd(t.set)}</td></tr>`;
-  }).join('');
   calc();
 }
 
@@ -327,18 +314,10 @@ function calc() {
   const p = calcP;
   if (!p) return;
   const q = Math.max(0, Math.floor(Number(qty.value) || 0));
-  const t = tierFor(p.tiers, q), u = p.u;
-  $('#calc-pcs').textContent = p.showPcs ? `${(q * p.setSize).toLocaleString('vi-VN')} cái` : '';
-  $('#calc-unit').innerHTML = `${formatVnd(t.set)}/${u}` + (p.showPcs ? `<small>≈ ${formatVnd(perPiece(t, p.setSize))}/cái</small>` : '');
-  $('#calc-total').textContent = q ? formatVnd(q * t.set) : '—';
-  const save = (p.tiers[0].set - t.set) * q;
-  $('#calc-save').textContent = save > 0 ? `Tiết kiệm ${formatVnd(save)} so với giá mua lẻ` : '';
-  $('#calc-msg').hidden = true;
-  $('#calc-add').disabled = !q;
+  const pcs = p.showPcs && q ? ` · ${(q * p.setSize).toLocaleString('vi-VN')} cái` : '';
+  $('#calc-total').textContent = q ? formatVnd(q * tierFor(p.tiers, q).set) + pcs : '—';
+  $('#calc-add').disabled = $('#calc-buy').disabled = !q;
   $('#calc-minus').disabled = q <= 1;
-  [...$('#calc-tiers').rows].forEach((r, i) => r.classList.toggle('is-on', p.tiers[i] === t));
-  $('#calc-quick').querySelectorAll('.chip').forEach((c) => c.classList.toggle('is-on', Number(c.dataset.n) === q));
-  $('#m-price').textContent = `${formatVnd(t.set)} / ${u}`;
 }
 
 const setQty = (n) => { qty.value = Math.max(1, n); calc(); };
@@ -346,28 +325,39 @@ qty.addEventListener('input', calc);
 qty.addEventListener('blur', () => { if (calcP && !(Number(qty.value) >= 1)) setQty(1); });
 $('#calc-minus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) - 1));
 $('#calc-plus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) + 1));
-$('#calc-quick').addEventListener('click', (e) => { const c = e.target.closest('.chip'); if (c) setQty(Number(c.dataset.n)); });
 
-let toastTimer;
-function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-}
-
-$('#calc-add').addEventListener('click', () => {
+function addCurrent() {
   const q = Math.floor(Number(qty.value));
-  if (!(q >= 1)) return;
+  if (!calcP || !(q >= 1)) return 0;
   const { u, setSize, showPcs, tiers } = calcP;
   addToCart({ key: calcName, name: calcName, u, setSize: showPcs ? setSize : 0, tiers: tiers.map(({ min, set }) => ({ min, set })) }, q);
-  toast(`Đã thêm ${q} ${u} vào giỏ hàng`);
-});
-$('#calc-gocart').addEventListener('click', () => modal.close()); // nút có class js-cart: cart.js mở giỏ sau khi đóng modal
+  return q;
+}
+// Ảnh sản phẩm bay vào nút giỏ hàng. popover → nằm ở top layer, nổi trên cả <dialog> đang mở
+function flyToCart() {
+  const fab = $('.fab--cart'), img = track.children[cur]?.querySelector('img');
+  const bump = () => fab?.animate([{ scale: 1 }, { scale: 1.25 }, { scale: 1 }], { duration: 400, easing: 'ease-out' });
+  const to = fab?.getBoundingClientRect(), from = img?.getBoundingClientRect();
+  if (reduceMotion || !to?.width || !from?.width || !HTMLElement.prototype.showPopover) return bump();
+  const s = 72, fly = document.createElement('img');
+  fly.src = img.currentSrc || img.src; fly.alt = ''; fly.className = 'fly'; fly.popover = 'manual';
+  document.body.append(fly); fly.showPopover();
+  const x0 = from.left + from.width / 2 - s / 2, y0 = from.top + from.height / 2 - s / 2;
+  const x1 = to.left + to.width / 2 - s / 2, y1 = to.top + to.height / 2 - s / 2;
+  fly.animate([
+    { transform: `translate(${x0}px, ${y0}px) scale(1.6)`, opacity: 0.9 },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 80}px) scale(1)`, opacity: 1, offset: 0.45 }, // vòng cung lên trên
+    { transform: `translate(${x1}px, ${y1}px) scale(0.3)`, opacity: 0.6 },
+  ], { duration: 750, easing: 'cubic-bezier(.5, 0, .3, 1)' }).finished.then(() => { fly.remove(); bump(); });
+}
+$('#calc-add').addEventListener('click', () => { const q = addCurrent(); if (q) { flyToCart(); toast(`Đã thêm ${q} ${calcP.u} vào giỏ hàng`); } });
+$('#calc-buy').addEventListener('click', () => { if (addCurrent()) { modal.close(); openCheckout(); } });
 
 function openModal(p, start = 0, v = null) {
   const title = v?.name || p.name;
   calcName = title === p.name ? p.name : `${p.name} – ${title}`;
-  const imgs = p.images.length ? p.images : [''];
+  // Mỗi mẫu là 1 card riêng → chỉ hiện ảnh của mẫu đó, không kèm ảnh các mẫu khác cùng sản phẩm
+  const imgs = v ? [v.image] : p.images.length ? p.images : [''];
   total = imgs.length; cur = 0;
   track.innerHTML = imgs.map((f, i) =>
     `<div class="slide"><img src="${imgSrc(f)}" alt="${esc(p.name)} — ảnh ${i + 1}/${total}" ${i ? 'loading="lazy"' : ''} decoding="async" ${fallback}></div>`).join('');
@@ -388,8 +378,6 @@ function openModal(p, start = 0, v = null) {
     .filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#m-tags').innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join('');
   $('#m-desc').textContent = [v?.desc, p.desc].filter(Boolean).join('\n\n');
-  const u = p.sellUnit || p.unit || 'set';
-  if (p.tiers?.length) $('#m-note').textContent = `Mua càng nhiều càng rẻ, nhập số ${u} bên dưới để tính tiền.`;
   setupCalc(p);
   modal.showModal(); // <dialog> tự giữ focus bên trong và đóng bằng Esc
   track.scrollLeft = 0; thumbs.scrollLeft = 0;

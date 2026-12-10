@@ -3,21 +3,34 @@ import { tierFor, cartTotal, validPhone, formatVnd } from './parse.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const KEY = 'lixi-cart';
+const KEY = 'lixi-cart', OKEY = 'lixi-order';
 const cfg = { orderUrl: '', qr: '' };
 // shortcut: lưu bản chụp bảng giá lúc thêm vào giỏ; shop đổi giá khi khách đang để giỏ thì giá cũ vẫn hiện — nâng cấp: tra lại theo products khi mở giỏ
 let items = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } })();
-let orderId = '';
+// Giữ mã đơn qua lần tải lại: khách chuyển sang app ngân hàng, điện thoại có thể tải lại trang → mã đã ghi trong nội dung CK vẫn khớp
+let orderId = (() => { try { return localStorage.getItem(OKEY) || ''; } catch { return ''; } })();
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let qrFile = null;
 
 const dlg = $('#checkout'), form = $('#co-form');
 
-export const setCartConfig = (c) => Object.assign(cfg, c);
+export function setCartConfig(c) {
+  Object.assign(cfg, c);
+  // iPhone: tải sẵn ảnh để bấm "Lưu" là gọi share() ngay (Safari chặn share() nếu phải chờ tải sau cú bấm)
+  if (isIOS && cfg.qr) fetch(cfg.qr).then((r) => r.blob()).then((b) => { qrFile = new File([b], $('#co-qr-save').download, { type: b.type }); }, () => {});
+}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* chế độ ẩn danh: giỏ chỉ sống trong phiên */ }
+  try { localStorage.setItem(KEY, JSON.stringify(items)); localStorage.setItem(OKEY, orderId); } catch { /* chế độ ẩn danh: giỏ chỉ sống trong phiên */ }
   const n = items.length;
   document.querySelectorAll('.js-cart-n').forEach((b) => { b.textContent = n; b.hidden = !n; });
   document.querySelectorAll('.js-cart-go').forEach((b) => { b.hidden = !n; });
+}
+
+// Thông báo nhỏ trong modal (mặc định là toast của modal sản phẩm)
+export function toast(msg, el = $('#toast')) {
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
 export function addToCart(item, qty) {
@@ -64,14 +77,14 @@ function render() {
 function syncPay() {
   const bank = form.pay.value === 'bank';
   $('#co-qr').hidden = !bank;
-  $('#co-qr-img').hidden = !cfg.qr;
+  $('#co-qr-card').hidden = !cfg.qr;
   $('#co-qr-none').hidden = !!cfg.qr;
-  if (cfg.qr) $('#co-qr-img').src = cfg.qr;
+  if (cfg.qr) $('#co-qr-img').src = $('#co-qr-save').href = cfg.qr;
   $('#co-submit').textContent = bank ? 'Tôi đã thanh toán' : 'Đặt hàng';
 }
 
 export function openCheckout() {
-  if (!orderId) orderId = makeId();
+  if (!orderId) { orderId = makeId(); save(); }
   $('#co-msg').hidden = true;
   render();
   dlg.showModal();
@@ -92,6 +105,29 @@ $('#co-items').addEventListener('change', (e) => {
   save(); render();
 });
 form.addEventListener('change', (e) => { if (e.target.name === 'pay') syncPay(); });
+
+// iPhone/iPad: <a download> chỉ lưu vào app Tệp, app ngân hàng không thấy → mở bảng chia sẻ để chọn "Lưu hình ảnh" vào Ảnh.
+// Máy tính, Android (và iPhone không chia sẻ được): để thẻ <a download> tự tải ảnh về.
+$('#co-qr-save').addEventListener('click', (e) => {
+  if (!qrFile || !navigator.canShare?.({ files: [qrFile] })) return;
+  e.preventDefault();
+  navigator.share({ files: [qrFile] }).catch(() => {}); // khách bấm Hủy
+});
+
+// Chép số tài khoản / số tiền / nội dung để dán vào app ngân hàng
+$('#co-qr').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const el = b.previousElementSibling;
+  const text = b.dataset.copy === 'num' ? el.textContent.replace(/\D/g, '') : el.textContent.trim();
+  const ok = () => {
+    toast(`Đã sao chép ${b.dataset.label}: ${el.textContent.trim()}`, $('#co-toast'));
+    b.textContent = 'Đã chép'; b.classList.add('is-done');
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = 'Sao chép'; b.classList.remove('is-done'); }, 1600);
+  };
+  const fail = () => getSelection().selectAllChildren(el); // trình duyệt chặn clipboard: bôi đen để khách tự chép
+  try { navigator.clipboard.writeText(text).then(ok, fail); } catch { fail(); }
+});
 form.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') fieldError(e.target.id, ''); });
 
 /* ---------- Gửi đơn ---------- */

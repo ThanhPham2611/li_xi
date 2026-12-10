@@ -88,7 +88,15 @@ Mẫu: b.jpg`);
   console.log('parse.test (sellUnit/variants): OK');
 }
 {
+  const [s, c, x] = parseProducts('Tên: A\nSet: 6\nGiá: 3.000đ/set\n---\nTên: B\nBán theo: cái\nGiá: 1.200đ/cái\n---\nTên: C\nGiá: 1.200đ/cái');
+  assert.deepEqual(s.tiers, [{ min: 1, set: 3000, unit: 500 }]);
+  assert.deepEqual(c.tiers, [{ min: 1, set: 1200, unit: 1200 }]);
+  assert.deepEqual(x.tiers, []); // giá /cái nhưng bán theo set → không tự tính, giữ như cũ
+  console.log('parse.test (single price): OK');
+}
+{
   assert.deepEqual(parseShop('Link lưu đơn: https://script.google.com/x/exec\nẢnh QR: images/qr.png'), { orderUrl: 'https://script.google.com/x/exec', qr: 'images/qr.png' });
+  assert.deepEqual(parseShop('Ngân hàng: TPBank\nSố tài khoản: 02067241501\nChủ tài khoản: NGUYEN VAN A'), { bank: 'TPBank', acct: '02067241501', acctName: 'NGUYEN VAN A' });
   const T = [{ min: 50, set: 1800 }, { min: 150, set: 1560 }];
   assert.equal(tierFor(T, 1).set, 1800); assert.equal(tierFor(T, 150).set, 1560);
   // mỗi món bậc giá riêng: 150×1560 + 10×1800

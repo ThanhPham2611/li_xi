@@ -112,6 +112,9 @@ export function parseBlock(block) {
   const name = fields.name || (free[0] || 'Mẫu lì xì').replace(/^[^\p{L}\d]+/u, '').slice(0, 80);
 
   if (tiers.length) { prices.splice(0, prices.length, tiers[0].set); }
+  // Chỉ có "Giá: 15.000đ/set" (đúng đơn vị bán) → 1 mức giá duy nhất, vẫn thêm giỏ được
+  else if (prices[0] && (!unit || stripAccents(unit) === stripAccents(sellUnit)))
+    tiers.push({ min: 1, set: prices[0], unit: sellUnit === 'cái' ? prices[0] : setSize ? prices[0] / setSize : null });
   return {
     name,
     setSize,
@@ -140,7 +143,7 @@ export function parseProducts(text) {
 
 // shop.txt: "Khóa: giá trị" mỗi dòng
 export function parseShop(text) {
-  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger', 'link luu don': 'orderUrl', 'anh qr': 'qr' };
+  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger', 'link luu don': 'orderUrl', 'anh qr': 'qr', 'ngan hang': 'bank', 'so tai khoan': 'acct', 'chu tai khoan': 'acctName' };
   const shop = {};
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^\s*([^#:][^:]*):\s*(.+)$/);
