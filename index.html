@@ -248,35 +248,19 @@
           </div>
           <dl class="specs" id="m-specs"></dl>
 
-          <section class="calc" id="m-calc" aria-labelledby="calc-title" hidden>
-            <div class="calc__head">
-              <h4 id="calc-title">Tính tiền</h4>
-              <span class="calc__hint" id="calc-hint"></span>
-            </div>
+          <section class="calc" id="m-calc" aria-label="Chọn số lượng" hidden>
             <div class="calc__row">
-              <label class="calc__label" id="calc-label" for="calc-qty">Số lượng</label>
+              <div>
+                <label class="calc__label" id="calc-label" for="calc-qty">Số lượng</label>
+                <span class="calc__hint" id="calc-hint"></span>
+              </div>
               <div class="stepper">
                 <button type="button" id="calc-minus" aria-label="Bớt 1">−</button>
                 <input id="calc-qty" type="number" inputmode="numeric" step="1" min="1">
                 <button type="button" id="calc-plus" aria-label="Thêm 1">+</button>
               </div>
             </div>
-            <div class="chips calc__quick" id="calc-quick" role="group" aria-label="Chọn nhanh số lượng"></div>
-            <div class="calc__result" aria-live="polite">
-              <div id="calc-pcs-row"><span>Số cái</span><b id="calc-pcs"></b></div>
-              <div><span>Đơn giá</span><b id="calc-unit"></b></div>
-              <div class="calc__total"><span>Tổng tiền</span><b id="calc-total"></b><small id="calc-save"></small></div>
-            </div>
-            <p class="calc__msg" id="calc-msg" hidden></p>
-            <table class="tiers">
-              <caption class="sr-only">Bảng giá theo số lượng</caption>
-              <thead id="calc-thead"></thead>
-              <tbody id="calc-tiers"></tbody>
-            </table>
-            <button type="button" class="btn btn--red calc__add" id="calc-add">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg> Thêm vào giỏ hàng
-            </button>
-            <button type="button" class="btn btn--gold calc__add js-cart js-cart-go" id="calc-gocart" hidden>Xem giỏ hàng &amp; đặt mua →</button>
+            <div class="calc__total" aria-live="polite"><span>Tạm tính</span><b id="calc-total"></b></div>
           </section>
 
           <div class="modal__section">
@@ -285,9 +269,12 @@
           </div>
           <div class="tags" id="m-tags"></div>
         </div>
-        <div class="modal__cta">
-          <a class="btn btn--messenger js-messenger" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg> Nhắn Messenger</a>
-          <a class="btn btn--call js-phone" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg> Gọi ngay</a>
+        <div class="modal__cta" id="m-buy">
+          <button type="button" class="btn btn--outline" id="calc-add"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg> Thêm vào giỏ</button>
+          <button type="button" class="btn btn--red" id="calc-buy">Mua ngay</button>
+        </div>
+        <div class="modal__cta" id="m-ask" hidden>
+          <a class="btn btn--messenger js-messenger" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg> Nhắn hỏi giá</a>
         </div>
       </div>
     </div>

@@ -112,6 +112,9 @@ export function parseBlock(block) {
   const name = fields.name || (free[0] || 'Mẫu lì xì').replace(/^[^\p{L}\d]+/u, '').slice(0, 80);
 
   if (tiers.length) { prices.splice(0, prices.length, tiers[0].set); }
+  // Chỉ có "Giá: 15.000đ/set" (đúng đơn vị bán) → 1 mức giá duy nhất, vẫn thêm giỏ được
+  else if (prices[0] && (!unit || stripAccents(unit) === stripAccents(sellUnit)))
+    tiers.push({ min: 1, set: prices[0], unit: sellUnit === 'cái' ? prices[0] : setSize ? prices[0] / setSize : null });
   return {
     name,
     setSize,
