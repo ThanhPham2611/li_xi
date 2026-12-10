@@ -96,6 +96,7 @@ Mẫu: b.jpg`);
 }
 {
   assert.deepEqual(parseShop('Link lưu đơn: https://script.google.com/x/exec\nẢnh QR: images/qr.png'), { orderUrl: 'https://script.google.com/x/exec', qr: 'images/qr.png' });
+  assert.deepEqual(parseShop('Ngân hàng: TPBank\nSố tài khoản: 02067241501\nChủ tài khoản: NGUYEN VAN A'), { bank: 'TPBank', acct: '02067241501', acctName: 'NGUYEN VAN A' });
   const T = [{ min: 50, set: 1800 }, { min: 150, set: 1560 }];
   assert.equal(tierFor(T, 1).set, 1800); assert.equal(tierFor(T, 150).set, 1560);
   // mỗi món bậc giá riêng: 150×1560 + 10×1800

@@ -1,5 +1,5 @@
 import { parseProducts, parseShop, stripAccents, formatVnd, tierFor } from './parse.js';
-import { addToCart, setCartConfig, openCheckout } from './cart.js';
+import { addToCart, setCartConfig, openCheckout, toast } from './cart.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -325,13 +325,6 @@ qty.addEventListener('input', calc);
 qty.addEventListener('blur', () => { if (calcP && !(Number(qty.value) >= 1)) setQty(1); });
 $('#calc-minus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) - 1));
 $('#calc-plus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) + 1));
-
-let toastTimer;
-function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-}
 
 function addCurrent() {
   const q = Math.floor(Number(qty.value));

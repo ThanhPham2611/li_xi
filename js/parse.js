@@ -143,7 +143,7 @@ export function parseProducts(text) {
 
 // shop.txt: "Khóa: giá trị" mỗi dòng
 export function parseShop(text) {
-  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger', 'link luu don': 'orderUrl', 'anh qr': 'qr' };
+  const map = { 'ten shop': 'name', 'zalo': 'zalo', 'so dien thoai': 'phone', 'sdt': 'phone', 'dia chi': 'address', 'slogan': 'slogan', 'facebook': 'facebook', 'messenger': 'messenger', 'link luu don': 'orderUrl', 'anh qr': 'qr', 'ngan hang': 'bank', 'so tai khoan': 'acct', 'chu tai khoan': 'acctName' };
   const shop = {};
   for (const line of text.split(/\r?\n/)) {
     const m = line.match(/^\s*([^#:][^:]*):\s*(.+)$/);
