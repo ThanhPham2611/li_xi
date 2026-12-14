@@ -13,6 +13,9 @@
 #       Giá: 15.000đ/set            → khách chọn số lượng, bấm "Thêm vào giỏ" / "Mua ngay"
 #                                     (bán theo cái thì ghi /cái và thêm dòng "Bán theo: cái")
 #  - Không có giá → hiển thị "Liên hệ", khách nhắn Messenger để hỏi giá.
+#  - GIÁ + ẨN/HIỆN sửa ở trang admin (admin.html → Bảng giá, lưu vào Google Sheet). Sản phẩm đã có dòng
+#    trong Bảng giá thì web lấy giá ở Sheet; dòng "Giá:" ở đây chỉ dùng khi Sheet chưa có dòng đó
+#    hoặc không tải được Sheet. Đổi "Tên:" ở đây thì vào Bảng giá nhập lại giá cho tên mới.
 #  - LƯU Ý: file này được đưa lên web công khai. KHÔNG ghi giá nhập vào đây
 #    (kể cả dòng #). Giá nhập ghi ở file gia-nhap.txt (không được đưa lên Vercel).
 #
@@ -83,24 +86,6 @@ Loại: Giấy mỹ thuật, Con giáp
 
 ---
 
-Mẫu: zalo/xep-ngan-1.jpg | Xếp Ngăn Lân Cát Tường | Bao xếp ngăn cầm tay có đầu lân đỏ trắng đính đá, cán xanh, tua Lộc; 2/6/10 ngăn.
-Mẫu: zalo/xep-ngan-2.jpg | Xếp Ngăn Hoạt Hình | Bao xếp ngăn cầm tay có nhân vật hoạt hình nổi 3D, cán vàng "Happy"; 6/10 ngăn.
-Mẫu: zalo/xep-ngan-3.jpg | Thần Tài Xếp Ngăn · Mở Ngăn | 2 bao Thần Tài Lộc Tài, một gập một trải dài nhiều ngăn đỏ.
-Mẫu: zalo/xep-ngan-4.jpg | Lân Cát Tường · Mở Ngăn | 2 bao đầu lân, một gập một trải dài các ngăn đỏ, nền vàng đỏ.
-Mẫu: zalo/xep-ngan-5.jpg | Thần Tài Lộc Tài Cầm Tay | Cận cảnh bao xếp ngăn Thần Tài chibi đeo kính, chữ Lộc Tài xanh ngọc, cán xanh.
-Mẫu: zalo/xep-ngan-6.jpg | Thần Tài Trải Ngăn Bàn Tết | Bao Thần Tài trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
-Mẫu: zalo/xep-ngan-7.jpg | Lân Trải Ngăn Bàn Tết | Bao đầu lân trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
-Mẫu: zalo/xep-ngan-8.jpg | Dê Đại Cát · Mở Ngăn | 2 bao dê chibi đội đầu lân đeo kính, một gập một trải dài các ngăn.
-Mẫu: zalo/xep-ngan-9.jpg | Xếp Ngăn Dê Đại Cát | Cận cảnh bao xếp ngăn dê đội đầu lân nháy mắt, cán xanh, tua Lộc.
-Mẫu: zalo/xep-ngan-10.jpg | Dê Đại Cát Trải Ngăn | Bao dê đội đầu lân trải ngăn trên bàn Tết, có hoa mai, quýt, nền kem.
-Tên: Lì xì xếp ngăn
-Quy cách: 1 set 6 cái
-Set: 6
-Loại: Con giáp, Hoạt hình
-Bao lì xì nhiều ngăn kéo ra như chiếc quạt, độc đáo, bất ngờ khi mở. Các mẫu: Lân Cát Tường, Thần Tài, Hoạt Hình, Dê Đại Cát.
-
----
-
 Mẫu: zalo/gieo-que-1.jpg | Quẻ Lân Lộc Phát | 2 hộp gieo quẻ lân "Phát Lộc Phát Tài", "Đại Cát Đại Lợi" kèm 12 que con giáp.
 Mẫu: zalo/gieo-que-2.jpg | Quẻ Dê Phát Lộc | 2 hộp "Gieo Quẻ Phát Lộc", dê chibi đội đầu lân, kèm que 12 con giáp.
 Mẫu: zalo/gieo-que-3.jpg | Quẻ Lân Phú Quý | 2 hộp "Phát Tài Phát Lộc", đầu lân trắng đỏ chân thực, kèm que con giáp.
@@ -116,17 +101,6 @@ Rút quẻ lấy lộc vui đầu năm. Các mẫu: Quẻ Lân Lộc Phát, Qu�
 
 ---
 
-Mẫu: zalo/quat-10-canh-4.jpg | Quạt Mây Vàng 10 Cánh | Ảnh thật quạt xòe 10 cánh bao đỏ, có họa tiết mây tròn vàng, cán nhựa vàng.
-Mẫu: zalo/quat-10-canh-2.jpg | Quạt Lì Xì Lân Đại Cát | Ảnh thật quạt bao đỏ gấp lại, mặt đầu lân "Đại Cát Đại Lợi", có tua rua đỏ.
-Mẫu: zalo/quat-10-canh-3.jpg | Quạt Lì Xì Lân · Mở Ngăn | Cùng bộ quạt lân, mở một ngăn đựng tiền, có tua rua đỏ.
-Tên: Lì xì quạt 10 cánh
-Quy cách: 1 set 6 cái
-Set: 6
-Loại: Truyền thống
-Bao lì xì xòe thành quạt 10 cánh, mở ra rất bắt mắt, làm quà tặng ấn tượng ngày Tết.
-
----
-
 Mẫu: zalo/5d-gia-theu-1.jpg | Xuân Hỷ Cát Tường | 6 bao đỏ: hạc, cá chép, chim én, cây tùng, mẫu đơn, sóng mây kiểu cổ điển.
 Mẫu: zalo/5d-gia-theu-2.jpg | Thần Tài Thêu Nổi · Bảng 3 | 6 bao Thần Tài chibi giả thêu nổi, nền đỏ/vàng/xanh dương/xanh lá/cam/hồng.
 Mẫu: zalo/5d-gia-theu-3.jpg | Dê Len Thêu Nổi · Bảng 2 | 6 bao đỏ có chữ thư pháp vàng, dê len chibi mặc áo dài.
@@ -134,6 +108,7 @@ Mẫu: zalo/5d-gia-theu-4.jpg | Dê Nỉ Sắc Màu · Bảng 1 | 6 bao giả n�
 Tên: Lì xì 5D giả thêu
 Quy cách: 1 set 6 cái
 Set: 6
+Giá: 6.000đ/set
 Loại: Dập nổi, Con giáp
 Hiệu ứng 5D giả thêu nổi khối, họa tiết rực rỡ: Vạn Sự Như Ý, Phúc, An Khang, Đại Cát Đại Lợi, Tấn Tài…
 

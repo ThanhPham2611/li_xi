@@ -1,6 +1,6 @@
 // Chạy: node test/parse.test.mjs
 import assert from 'node:assert/strict';
-import { findPrices, parseProducts, parseShop, tierFor, cartTotal, validPhone } from '../js/parse.js';
+import { findPrices, parseProducts, parseShop, tierFor, cartTotal, validPhone, makeId, itemLine, parseItemLines, applyPrices, variantKeys, stockLevels } from '../js/parse.js';
 
 assert.deepEqual(findPrices('35k'), [35000]);
 assert.deepEqual(findPrices('35.000đ'), [35000]);
@@ -105,4 +105,49 @@ Mẫu: b.jpg`);
   assert.ok(validPhone('0396479956') && validPhone('0396 479 956') && validPhone('+84396479956') && validPhone('039.647.9956'));
   assert.ok(!validPhone('039647995') && !validPhone('03964799561') && !validPhone('abc') && !validPhone(''));
   console.log('parse.test (cart): OK');
+}
+{
+  assert.match(makeId(), /^LX-\d{6}-[A-HJ-NP-Z2-9]{4}$/);
+  const L = itemLine('Lì xì A – Mẫu: B', 2, 'set', 15000);
+  assert.equal(L, '• Lì xì A – Mẫu: B: 2 set × 15.000đ = 30.000đ');
+  // đọc ngược để sửa đơn; dòng ghi tay giữ nguyên chữ
+  assert.deepEqual(parseItemLines(L + '\n\n• 1 hộp quà tặng kèm'), [
+    { name: 'Lì xì A – Mẫu: B', qty: 2, u: 'set', price: 15000 },
+    { name: '1 hộp quà tặng kèm', qty: 1, u: '', price: 0 },
+  ]);
+  assert.deepEqual(parseItemLines(itemLine('Quà', 1, '', 0)), [{ name: 'Quà', qty: 1, u: '', price: 0 }]);
+  console.log('parse.test (order lines): OK');
+}
+{
+  const list = parseProducts('Tên: A\nSet: 6\nGiá: 3.000đ/set\n---\nTên: B\nGiá: 5.000đ/set\n---\nTên: C\nGiá: 7.000đ/set\n---\nTên: D\nGiá: 9.000đ/set');
+  const [a, c, d] = applyPrices(list, [
+    { name: 'A', show: true, web: 4200 }, { name: 'B', show: false, web: 5000 }, { name: 'C', show: true, web: null },
+  ]);
+  assert.equal(a.price, 4200); assert.deepEqual(a.tiers, [{ min: 1, set: 4200, unit: 700 }]); assert.equal(a.unit, 'set');
+  assert.equal(c.name, 'C'); assert.equal(c.price, null); assert.deepEqual(c.tiers, []); // B bị ẩn; C trống → Liên hệ
+  assert.equal(d.price, 9000); assert.equal(d, list[3]); // chưa có dòng trong Sheet → giữ như file
+  console.log('parse.test (applyPrices): OK');
+}
+{
+  const [p, q] = parseProducts('Tên: Nhũ\nMẫu: a.jpg | Tết Xưa\nMẫu: b.jpg | Dê Vàng\n---\nTên: Quạt');
+  assert.deepEqual(variantKeys(p), ['Nhũ – Tết Xưa', 'Nhũ – Dê Vàng']);
+  assert.deepEqual(variantKeys(q), ['Quạt']);
+  const keys = [...variantKeys(p), ...variantKeys(q)];
+  const ord = (time, items, status = 'Chờ xác nhận') => ({ time, items, status });
+  const { levels, other } = stockLevels(keys, [
+    { time: 10, key: 'Nhũ – Tết Xưa', type: 'Nhập', qty: 20 },        // bị kiểm kho lúc 50 ghi đè
+    { time: 50, key: 'Nhũ – Tết Xưa', type: 'Kiểm kho', qty: 12 },
+    { time: 70, key: 'Nhũ – Tết Xưa', type: 'Nhập', qty: 5 },
+    { time: 30, key: 'Quạt', type: 'Nhập', qty: 3 },
+  ], [
+    ord(40, itemLine('Nhũ – Tết Xưa', 4, 'set', 19000)),              // trước kiểm kho → không trừ
+    ord(60, itemLine('Nhũ – Tết Xưa', 2, 'set', 19000) + '\n' + itemLine('Quạt', 4, 'set', 0)),
+    ord(80, itemLine('Nhũ – Tết Xưa', 9, 'set', 19000), 'Hủy'),      // đơn Hủy → không trừ
+    ord(90, itemLine('Nhũ', 1, 'set', 19000)),                        // đơn cũ chưa chọn mẫu
+  ]);
+  assert.equal(levels.get('Nhũ – Tết Xưa').left, 12 + 5 - 2);
+  assert.equal(levels.get('Quạt').left, -1); // bán quá số đã ghi → âm, admin báo "thiếu"
+  assert.equal(levels.get('Nhũ – Dê Vàng').tracked, false);
+  assert.deepEqual([...other], [['Nhũ', 1]]);
+  console.log('parse.test (stock): OK');
 }

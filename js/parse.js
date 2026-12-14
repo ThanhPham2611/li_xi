@@ -72,6 +72,8 @@ export function parseTiers(text, setSize, sellUnit = 'set') {
   return tiers.sort((x, y) => x.min - y.min);
 }
 
+const oneTier = (price, sellUnit, setSize) => ({ min: 1, set: price, unit: sellUnit === 'cái' ? price : setSize ? price / setSize : null });
+
 export function parseBlock(block) {
   const fields = {};
   const free = [];
@@ -114,7 +116,7 @@ export function parseBlock(block) {
   if (tiers.length) { prices.splice(0, prices.length, tiers[0].set); }
   // Chỉ có "Giá: 15.000đ/set" (đúng đơn vị bán) → 1 mức giá duy nhất, vẫn thêm giỏ được
   else if (prices[0] && (!unit || stripAccents(unit) === stripAccents(sellUnit)))
-    tiers.push({ min: 1, set: prices[0], unit: sellUnit === 'cái' ? prices[0] : setSize ? prices[0] / setSize : null });
+    tiers.push(oneTier(prices[0], sellUnit, setSize));
   return {
     name,
     setSize,
@@ -161,3 +163,63 @@ export const tierFor = (tiers, q) => tiers.reduce((t, x) => (q >= x.min ? x : t)
 // Mỗi món tính bậc giá riêng theo số lượng của chính nó
 export const cartTotal = (items) => items.reduce((sum, it) => sum + it.qty * tierFor(it.tiers, it.qty).set, 0);
 export const validPhone = (s) => /^(0|\+84)\d{9}$/.test(String(s).replace(/[\s.-]/g, ''));
+
+/* ---------- Đơn hàng: dùng chung cho web (cart.js) và trang admin ---------- */
+export function makeId() {
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const r = Array.from({ length: 4 }, () => abc[(Math.random() * abc.length) | 0]).join('');
+  return `LX-${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
+}
+
+// Tên món = "Sản phẩm – Mẫu" (mẫu trùng tên sản phẩm thì chỉ tên sản phẩm). Web (giỏ hàng) và admin (đơn, kho) dùng chung
+export const cartKey = (p, title) => (title === p.name ? p.name : `${p.name} – ${title}`);
+export const variantKeys = (p) => (p.variants?.length ? p.variants.map((v) => cartKey(p, v.name)) : [p.name]);
+
+// Tồn từng mẫu = số kiểm kho gần nhất (nếu có) + hàng nhập sau đó − hàng bán sau đó (đơn không Hủy).
+// Dòng đơn không khớp mẫu nào (đơn chưa chọn mẫu, mẫu đã đổi tên) gom vào `other` để báo cho shop.
+export function stockLevels(keys, entries, orders) {
+  const levels = new Map(keys.map((k) => [k, { key: k, tracked: false, base: 0, since: -Infinity, added: 0, sold: 0, left: 0 }]));
+  for (const e of [...entries].sort((a, b) => a.time - b.time)) {
+    const s = levels.get(e.key);
+    if (!s) continue;
+    s.tracked = true;
+    if (e.type === 'Kiểm kho') Object.assign(s, { base: e.qty, since: e.time, added: 0 });
+    else s.added += e.qty;
+  }
+  const other = new Map();
+  for (const o of orders) {
+    if (o.status === 'Hủy') continue;
+    for (const l of parseItemLines(o.items)) {
+      const s = levels.get(l.name);
+      if (!s) other.set(l.name, (other.get(l.name) || 0) + l.qty);
+      else if ((o.time ?? 0) > s.since) s.sold += l.qty;
+    }
+  }
+  for (const s of levels.values()) s.left = s.base + s.added - s.sold;
+  return { levels, other };
+}
+
+// Một dòng trong cột "Sản phẩm" của Sheet: "• Tên: 2 set × 15.000đ = 30.000đ"
+export const itemLine = (name, qty, u, price) =>
+  `• ${name}: ${qty}${u ? ' ' + u : ''} × ${formatVnd(price)} = ${formatVnd(qty * price)}`;
+
+// Đọc ngược cột "Sản phẩm" để sửa đơn. Dòng ghi tay không đúng mẫu → giữ chữ, số lượng 1, giá 0
+export const parseItemLines = (text) => String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+  const m = l.match(/^•\s*(.+):\s*(\d+)\s*(\S*)\s*×\s*([\d.]+)đ/);
+  return m ? { name: m[1], qty: Number(m[2]), u: m[3], price: Number(m[4].replace(/\./g, '')) }
+    : { name: l.replace(/^•\s*/, ''), qty: 1, u: '', price: 0 };
+});
+
+// Giá web + ẩn/hiện chỉnh ở trang admin (tab "Bảng giá"). SP chưa có dòng trong Sheet → giữ như file.
+// shortcut: giá Sheet thay cả bảng giá sỉ nhiều bậc trong file bằng 1 giá; cần giá sỉ thì thêm cột bậc giá vào Sheet
+export const applyPrices = (products, rows) => {
+  const by = new Map(rows.map((r) => [r.name, r]));
+  return products.flatMap((p) => {
+    const r = by.get(p.name);
+    if (!r) return [p];
+    if (r.show === false) return [];
+    const v = r.web > 0 ? Math.round(r.web) : null; // trống → "Liên hệ"
+    return [{ ...p, price: v, otherPrices: [], tiers: v ? [oneTier(v, p.sellUnit, p.setSize)] : [], minSets: v ? 1 : null, unit: v ? p.sellUnit : '' }];
+  });
+};
