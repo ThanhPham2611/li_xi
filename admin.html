@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#8E1616">
+  <title>Quản lý đơn · Lì xì</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%23C62828'/%3E%3Cpath d='M6 5l10 8 10-8' fill='%23A61B1B'/%3E%3Ccircle cx='16' cy='14' r='4' fill='%23F5C451'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- Icon (Lucide) dùng lại bằng <use href="#i-..."> -->
+  <svg hidden>
+    <symbol id="i-orders" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v3h-4a2 2 0 0 0 0 4h4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="logo" viewBox="0 0 32 32"><rect x="6" y="2" width="20" height="28" rx="3" fill="#C62828"/><path d="M6 5l10 8 10-8" fill="#A61B1B"/><circle cx="16" cy="14" r="4" fill="#F5C451"/></symbol>
+  </svg>
+
+  <p id="msg" role="status" title="Bấm để đóng" hidden></p>
+
+  <form id="login" class="card login" hidden>
+    <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+    <h1>Quản lý đơn hàng</h1>
+    <p class="js-shop">Lì xì Tết</p>
+    <label class="field">Mật khẩu admin <input type="password" name="key" required autocomplete="current-password"></label>
+    <button class="btn btn--primary">Đăng nhập</button>
+  </form>
+
+  <div id="app" hidden>
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+        <div><b>Quản lý đơn hàng</b><small class="js-shop">Lì xì Tết</small></div>
+      </div>
+      <nav class="tabs" aria-label="Chức năng">
+        <button type="button" data-tab="orders" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-orders"/></svg>Đơn hàng</button>
+        <button type="button" data-tab="form" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Tạo đơn</button>
+        <button type="button" data-tab="prices" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg>Bảng giá</button>
+        <button type="button" data-tab="stock" aria-pressed="false"><span class="tab-icon"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg><span class="badge" id="s-badge" hidden></span></span>Kho</button>
+      </nav>
+      <button type="button" id="logout" class="btn btn--sm top__logout" aria-label="Đăng xuất"><svg class="i" aria-hidden="true"><use href="#i-logout"/></svg><span>Đăng xuất</span></button>
+    </header>
+
+    <main class="wrap">
+      <!-- ================= Đơn hàng ================= -->
+      <section id="tab-orders">
+        <div class="page-head">
+          <div><h2>Đơn hàng</h2><p>Đơn web, Shopee, chung cư… chung một Google Sheet.</p></div>
+          <div class="head-actions">
+            <button type="button" id="o-export" class="btn btn--sm"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Xuất Excel</button>
+            <button type="button" id="o-reload" class="btn btn--sm"><svg class="i" aria-hidden="true"><use href="#i-refresh"/></svg>Tải lại</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="card kpi"><span>Số đơn</span><b id="k-count">0</b><small id="k-count-note">theo bộ lọc</small></div>
+          <div class="card kpi kpi--total"><span>Tổng tiền</span><b id="k-total">0đ</b><small>không tính đơn Hủy</small></div>
+          <div class="card kpi kpi--paid"><span>Đã nhận</span><b id="k-paid">0đ</b><small>đã tick nhận tiền</small></div>
+          <div class="card kpi kpi--unpaid"><span>Chưa nhận</span><b id="k-unpaid">0đ</b><small>cần thu / đối chiếu</small></div>
+        </div>
+
+        <div class="card filters">
+          <label class="field f-q">Tìm đơn
+            <span class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="f-q" placeholder="Tên, số điện thoại hoặc mã đơn"></span>
+          </label>
+          <label class="field f-ch">Kênh <select id="f-ch"></select></label>
+          <label class="field">Từ ngày <input type="date" id="f-from"></label>
+          <label class="field">Đến ngày <input type="date" id="f-to"></label>
+        </div>
+
+        <div class="card table-card">
+          <div class="scroll">
+            <table class="orders">
+              <thead><tr><th>Thời gian</th><th>Mã đơn · Kênh</th><th>Khách</th><th>Sản phẩm</th><th class="num">Tổng · Thanh toán</th><th>Trạng thái</th><th>Đã nhận</th><th><span class="sr">Thao tác</span></th></tr></thead>
+              <tbody id="o-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Tạo / sửa đơn ================= -->
+      <section id="tab-form" hidden>
+        <div class="page-head">
+          <div><h2 id="of-title">Tạo đơn</h2><p>Đơn bán ở chung cư, Shopee hay kênh khác. Giá tự lấy theo bảng giá của kênh.</p></div>
+        </div>
+        <form id="of">
+          <div class="card section">
+            <h3><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Thông tin đơn</h3>
+            <div class="grid">
+              <label class="field">Kênh bán <select name="channel"></select></label>
+              <label class="field"><span id="of-id-label">Mã đơn</span><input name="code" maxlength="30" autocomplete="off"></label>
+              <label class="field">Tên khách / số phòng / tên Shopee <input name="customer" required maxlength="80" autocomplete="off"></label>
+              <label class="field">Số điện thoại (không bắt buộc) <input name="phone" inputmode="tel" autocomplete="off"></label>
+            </div>
+          </div>
+
+          <div class="card section">
+            <h3><svg class="i" aria-hidden="true"><use href="#i-box"/></svg>Sản phẩm</h3>
+            <div class="scroll">
+              <table class="lines">
+                <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Đơn giá (đ)</th><th class="num">Thành tiền</th><th><span class="sr">Bỏ</span></th></tr></thead>
+                <tbody id="of-lines"></tbody>
+              </table>
+            </div>
+            <div class="lines-foot">
+              <button type="button" id="of-add" class="btn btn--sm"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Thêm sản phẩm</button>
+            </div>
+          </div>
+
+          <div class="card section">
+            <h3><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg>Thanh toán</h3>
+            <div class="grid">
+              <label class="field field--total span-2">Tổng tiền (đ) <input name="total" type="number" min="0" required><small class="field__hint">Tự cộng từ các dòng sản phẩm, sửa tay được khi có giảm giá / phí ship.</small></label>
+              <label class="field">Hình thức <select name="pay"></select></label>
+              <label class="field">Trạng thái <select name="status"></select></label>
+              <label class="check span-2"><input type="checkbox" name="paid"> Đã nhận tiền</label>
+              <label class="field span-2">Ghi chú <textarea name="note" rows="3" maxlength="500" placeholder="Mẫu khách chọn, địa chỉ giao…"></textarea></label>
+            </div>
+          </div>
+
+          <div class="card actions">
+            <button class="btn btn--primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Lưu đơn</button>
+            <button type="button" id="of-new" class="btn">Làm đơn mới</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= Bảng giá ================= -->
+      <section id="tab-prices" hidden>
+        <div class="page-head">
+          <div><h2>Bảng giá theo kênh</h2><p>Giá tính theo đơn vị bán của sản phẩm (set hoặc cái).</p></div>
+        </div>
+        <div class="note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+          <p>Ô trống ở cột <b>Web</b> thì web hiện "Liên hệ". Ô trống ở kênh khác thì lấy giá Web khi tạo đơn.
+            Bỏ tick "Hiện trên web" để ẩn sản phẩm khỏi web (vẫn tạo đơn được). Thêm sản phẩm mới có ảnh: sửa file data/san-pham.txt.</p></div>
+        <div class="card table-card">
+          <div class="scroll">
+            <table class="prices">
+              <thead id="p-head"></thead>
+              <tbody id="p-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card price-bar">
+          <label class="field">Thêm kênh bán <input id="p-newch" placeholder="Ví dụ: Facebook" maxlength="30"></label>
+          <button type="button" id="p-addch" class="btn"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Thêm kênh</button>
+          <button type="button" id="p-save" class="btn btn--primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Lưu bảng giá</button>
+        </div>
+      </section>
+
+      <!-- ================= Kho ================= -->
+      <section id="tab-stock" hidden>
+        <div class="page-head">
+          <div><h2>Kho hàng</h2><p>Tồn từng mẫu tự trừ theo đơn (web, Shopee, chung cư…), trừ đơn Hủy.</p></div>
+        </div>
+
+        <div class="card section buy">
+          <h3><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>Cần mua thêm <span class="count" id="s-low-n"></span></h3>
+          <ul class="buy-list" id="s-low"></ul>
+          <div class="lines-foot">
+            <button type="button" id="s-copy" class="btn btn--sm"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg>Sao chép danh sách</button>
+            <button type="button" id="s-export" class="btn btn--sm"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Xuất Excel</button>
+          </div>
+        </div>
+
+        <div class="note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>
+          <p>Lần đầu: chọn <b>Kiểm kho</b> rồi điền số đang có thực tế của từng mẫu. Đi mua về: chọn <b>Nhập thêm</b> rồi điền số vừa mua.
+            Chỉ điền ô của mẫu cần ghi, ô trống bỏ qua. Mẫu chưa ghi kho lần nào thì không báo sắp hết.</p></div>
+
+        <form id="sf">
+          <div class="card section stock-kind">
+            <label class="field">Loại
+              <select name="kind"><option value="Nhập">Nhập thêm (đi mua về)</option><option value="Kiểm kho">Kiểm kho (số đếm thực tế)</option></select>
+            </label>
+            <label class="field">Ghi chú <input name="note" maxlength="200" placeholder="Ví dụ: mua ở chợ Đồng Xuân"></label>
+          </div>
+          <div class="card table-card">
+            <div class="scroll">
+              <table class="stock">
+                <thead><tr><th>Mẫu</th><th class="num">Còn</th><th>Tình trạng</th><th id="s-qty-head">Nhập thêm</th></tr></thead>
+                <tbody id="s-rows"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="muted" id="s-other" hidden></p>
+          <div class="card actions">
+            <button class="btn btn--primary"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Lưu kho</button>
+          </div>
+        </form>
+
+        <details class="card section history">
+          <summary>Lịch sử nhập kho <span id="s-hist-n"></span></summary>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Thời gian</th><th>Mẫu</th><th>Loại</th><th class="num">Số lượng</th><th>Ghi chú</th><th><span class="sr">Xóa</span></th></tr></thead>
+              <tbody id="s-hist"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

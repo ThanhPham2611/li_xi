@@ -1,5 +1,5 @@
-import { parseProducts, parseShop, stripAccents, formatVnd, tierFor } from './parse.js';
-import { addToCart, setCartConfig, openCheckout, toast } from './cart.js';
+import { parseProducts, parseShop, stripAccents, formatVnd, tierFor, applyPrices, cartKey, variantKeys } from './parse.js';
+import { addToCart, setCartConfig, openCheckout, toast, repriceCart } from './cart.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,27 +23,62 @@ setTimeout(hideLoader, 3000); // chốt chặn: không bao giờ che trang quá 
 $('#lights').innerHTML = '<i></i>'.repeat(40); // mỗi <i> là 1 đoạn dây võng 80px, thừa thì bị cắt
 if (!reduceMotion) {
   const hero = $('.hero');
-  fireworks($('#fireworks'), hero, () => [hero.clientWidth, hero.clientHeight],
-    (w, h) => [w * (0.2 + Math.random() * 0.6), h * (0.15 + Math.random() * 0.35)],
-    ['#FFD54F', '#FF8A80', '#FFF59D', '#F8BBD0', '#B9F6CA']);
+  const launch = fireworks($('#fireworks'), hero, () => [hero.clientWidth, hero.clientHeight],
+    (w, h) => [w * (0.2 + Math.random() * 0.6), h * (0.15 + Math.random() * 0.3)],
+    // màu sao theo muối kim loại thật: đỏ stronti, xanh lá bari, xanh dương đồng, tím, vàng natri, bạc magie
+    [['#FF2A1A', '#FFD9D0'], ['#2BFF5A', '#E8FFEC'], ['#2F7BFF', '#DCE9FF'], ['#A64DFF', '#F2E3FF'], ['#FFB627', '#FFF4D0'], ['#DDE3FF', '#FFFFFF']]);
+  // Trụ pháo hoa: bấm là bắn 1 quả to từ miệng trụ (CSS ẩn trụ khi người dùng tắt hiệu ứng chuyển động)
+  const cannon = $('#cannon');
+  cannon.addEventListener('click', () => {
+    const h = hero.getBoundingClientRect(), c = cannon.getBoundingClientRect();
+    const x = c.left + c.width / 2 - h.left, y = c.top + c.height * 0.2 - h.top; // miệng trụ
+    const tx = Math.min(Math.max(x + (Math.random() - 0.65) * h.width * 0.35, h.width * 0.1), h.width * 0.9);
+    launch([x, y], [tx, h.height * (0.12 + Math.random() * 0.2)], true);
+    cannon.classList.add('is-used');
+    cannon.animate([{ transform: 'none' }, { transform: 'translateY(5px) scaleY(.88)' }, { transform: 'translateY(-2px) scaleY(1.04)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' }); // giật lùi
+  });
   // shortcut: chỉ bật khi tải trang ở màn ≥1360px; đổi cỡ cửa sổ sau đó thì spot() tự bỏ lượt khi khe hẹp
   if (matchMedia('(min-width: 1360px)').matches) fireworks($('#side-fw'), $('#mau'), () => [innerWidth, innerHeight], (w, h) => {
     const gap = (w - 1140) / 2; // khoảng trống mỗi bên lưới (.shop rộng 1180, đệm 20)
     if (gap < 110) return null;
     const x = gap * (0.3 + Math.random() * 0.4);
     return [Math.random() < 0.5 ? x : w - x, h * (0.18 + Math.random() * 0.5)];
-  }, ['#E53935', '#F5A623', '#D81B60', '#FB8C00', '#C62828']);
+  }, [['#E53935', '#B71C1C'], ['#2E7D32', '#1B5E20'], ['#1565C0', '#0D47A1'], ['#8E24AA', '#6A1B9A'], ['#F57C00', '#E65100']], [3600, 6000], true); // nền kem: lõi đậm thay vì trắng
 }
+
+// Chặn chuột phải / nhấn giữ (Android) và kéo ảnh ra ngoài. Trừ mã QR: khách cần lưu để chuyển khoản.
+// shortcut: chỉ là rào chắn, ai cố vẫn chụp màn hình hoặc mở DevTools lấy được; muốn chắc thì đóng dấu logo lên ảnh.
+const guardImg = (e) => { if (e.target instanceof HTMLImageElement && !e.target.closest('.qr')) e.preventDefault(); };
+document.addEventListener('contextmenu', guardImg);
+document.addEventListener('dragstart', guardImg);
 
 init().catch((err) => {
   console.error(err);
   $('#grid').innerHTML = `<li class="empty">Không tải được danh sách sản phẩm (${esc(err.message)}).</li>`;
 }).finally(hideLoader);
 
+// Giá web + ẩn/hiện chỉnh ở trang admin (tab "Bảng giá" trong Google Sheet). Lỗi hoặc chậm → dùng giá trong san-pham.txt
+async function webPrices(shop) {
+  if (!shop.orderUrl) return null;
+  try {
+    const res = await fetch(shop.orderUrl + '?action=prices', { signal: AbortSignal.timeout(5000) });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error);
+    return data.rows;
+  } catch (err) {
+    console.warn('Không tải được bảng giá, dùng giá trong file:', err);
+    return null;
+  }
+}
+
 async function init() {
-  const [shopTxt, prodTxt] = await Promise.all([load('data/shop.txt'), load('data/san-pham.txt')]);
-  applyShop(parseShop(shopTxt));
-  products = parseProducts(prodTxt).map((p) => ({ ...p, _search: stripAccents([p.name, p.size, p.pack, ...p.tags].join(' ')) })); // bỏ mô tả chung: tìm theo từng mẫu cho đúng
+  const shopP = load('data/shop.txt').then(parseShop);
+  const [shop, prodTxt, rows] = await Promise.all([shopP, load('data/san-pham.txt'), shopP.then(webPrices)]);
+  applyShop(shop);
+  const list = parseProducts(prodTxt);
+  products = (rows ? applyPrices(list, rows) : list).map((p) => ({ ...p, _search: stripAccents([p.name, p.size, p.pack, ...p.tags].join(' ')) })); // bỏ mô tả chung: tìm theo từng mẫu cho đúng
+  const tiersByKey = new Map(products.filter((p) => p.tiers.length).flatMap((p) => variantKeys(p).map((k) => [k, cartTiers(p.tiers)])));
+  repriceCart((key) => tiersByKey.get(key));
   buildTagChips();
   bindFilters();
   render();
@@ -143,21 +178,37 @@ function bindSheet() {
     document.body.style.overflow = '';
     opener.focus();
   };
-  opener.addEventListener('click', open);
+  const desk = matchMedia('(min-width: 641px)');
+  // Desktop: nút Lọc chỉ hiện khi bộ lọc đã thu gọn, bấm để mở/thu tại chỗ (không khóa cuộn như sheet)
+  opener.addEventListener('click', () => {
+    if (!desk.matches) return open();
+    opener.setAttribute('aria-expanded', form.classList.toggle('is-open'));
+  });
+  // Thu gọn khi tiêu đề mục cuộn khỏi màn hình (bộ lọc sắp dính đỉnh). Trễ 10px chống lật qua lại do lệch lẻ pixel.
+  const head = $('.section-head');
+  let compact = false;
+  addEventListener('scroll', () => {
+    const c = head.getBoundingClientRect().bottom < (compact ? 10 : 0);
+    if (c === compact) return;
+    compact = c;
+    if (c) form.style.setProperty('--ph', panel.scrollHeight + 'px'); // chiều cao phần thu, để CSS bù vào margin
+    form.classList.toggle('is-compact', c);
+    if (!c && desk.matches) { form.classList.remove('is-open'); opener.setAttribute('aria-expanded', 'false'); }
+  }, { passive: true });
   $('#close-filters').addEventListener('click', close);
   $('#apply').addEventListener('click', close);
   $('#fbackdrop').addEventListener('click', close);
   panel.addEventListener('keydown', (e) => {
     if (!form.classList.contains('is-open')) return;
     if (e.key === 'Escape') return close();
-    if (e.key !== 'Tab') return;
-    // giữ focus trong sheet
+    if (e.key !== 'Tab' || desk.matches) return;
+    // giữ focus trong sheet (chỉ mobile; desktop là vùng mở rộng, không phải modal)
     const f = [...panel.querySelectorAll('button, input')].filter((el) => el.offsetParent);
     const [first, last] = [f[0], f[f.length - 1]];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  matchMedia('(min-width: 641px)').addEventListener('change', close);
+  desk.addEventListener('change', close);
 }
 
 function readRange() {
@@ -198,7 +249,7 @@ function render() {
   cardList = list;
   $('#grid').innerHTML = list.map(({ p, v }, i) => `
     <li>
-      <button type="button" class="card" data-i="${i}" style="--d:${(i % 4) * 60}ms">
+      <button type="button" class="card" data-i="${i}" style="--d:${(i % 4) * 80}ms">
         <div class="card__img">
           ${p.badge ? `<span class="card__badge">★ ${esc(p.badge)}</span>` : ''}
           <img src="${imgSrc(v.image)}" alt="${esc(v.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${PLACEHOLDER}'">
@@ -226,11 +277,29 @@ function render() {
 
 /* ---------- Modal ---------- */
 const modal = $('#modal');
+// Mở/đóng kiểu App Store: ảnh bay từ thẻ phóng thành ảnh lớn, đóng thì thu về đúng thẻ (View Transitions API).
+// Trình duyệt chưa hỗ trợ hoặc người dùng tắt hiệu ứng → mở/đóng như cũ. to() đọc sau khi DOM đã đổi.
+let openedImg = null;
+const slideImg = () => track.children[cur]?.querySelector('img');
+function morph(from, to, update) {
+  if (reduceMotion || !document.startViewTransition || !from) return update();
+  const root = document.documentElement;
+  from.style.viewTransitionName = 'pimg'; root.classList.add('vt');
+  document.startViewTransition(() => {
+    from.style.viewTransitionName = '';
+    update();
+    const el = to(); if (el) el.style.viewTransitionName = 'pimg';
+  }).finished.finally(() => { const el = to(); if (el) el.style.viewTransitionName = ''; root.classList.remove('vt'); });
+}
 $('#grid').addEventListener('click', (e) => {
-  const c = cardList[Number(e.target.closest('.card')?.dataset.i)];
-  if (c) openModal(c.p, c.img, c.v);
+  const card = e.target.closest('.card'), c = cardList[Number(card?.dataset.i)];
+  if (!c) return;
+  openedImg = card.querySelector('img');
+  morph(openedImg, slideImg, () => openModal(c.p, c.img, c.v));
 });
-modal.addEventListener('click', (e) => { if (e.target === modal || e.target.closest('.modal__close')) modal.close(); });
+modal.addEventListener('click', (e) => {
+  if (e.target === modal || e.target.closest('.modal__close')) morph(slideImg(), () => openedImg, () => modal.close());
+});
 
 /* Gallery: ảnh chính trượt (scroll-snap, vuốt được trên mobile) + dải ảnh nhỏ có mũi tên 2 đầu */
 const track = $('#m-track'), rail = $('#m-rail'), thumbs = $('#m-thumbs');
@@ -326,11 +395,13 @@ qty.addEventListener('blur', () => { if (calcP && !(Number(qty.value) >= 1)) set
 $('#calc-minus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) - 1));
 $('#calc-plus').addEventListener('click', () => setQty((Math.floor(Number(qty.value)) || 0) + 1));
 
+const cartTiers = (tiers) => tiers.map(({ min, set }) => ({ min, set }));
+
 function addCurrent() {
   const q = Math.floor(Number(qty.value));
   if (!calcP || !(q >= 1)) return 0;
   const { u, setSize, showPcs, tiers } = calcP;
-  addToCart({ key: calcName, name: calcName, u, setSize: showPcs ? setSize : 0, tiers: tiers.map(({ min, set }) => ({ min, set })) }, q);
+  addToCart({ key: calcName, name: calcName, u, setSize: showPcs ? setSize : 0, tiers: cartTiers(tiers) }, q);
   return q;
 }
 // Ảnh sản phẩm bay vào nút giỏ hàng. popover → nằm ở top layer, nổi trên cả <dialog> đang mở
@@ -354,8 +425,8 @@ $('#calc-add').addEventListener('click', () => { const q = addCurrent(); if (q) 
 $('#calc-buy').addEventListener('click', () => { if (addCurrent()) { modal.close(); openCheckout(); } });
 
 function openModal(p, start = 0, v = null) {
+  calcName = cartKey(p, v?.name || p.name);
   const title = v?.name || p.name;
-  calcName = title === p.name ? p.name : `${p.name} – ${title}`;
   // Mỗi mẫu là 1 card riêng → chỉ hiện ảnh của mẫu đó, không kèm ảnh các mẫu khác cùng sản phẩm
   const imgs = v ? [v.image] : p.images.length ? p.images : [''];
   total = imgs.length; cur = 0;
@@ -387,13 +458,13 @@ function openModal(p, start = 0, v = null) {
 
 /* ---------- Hoa mai / đào rơi ---------- */
 function petals() {
-  const cv = $('#petals');
+  const cv = $('#petals'), hero = $('.hero');
   const ctx = cv.getContext('2d');
   const colors = ['#F5C451', '#FFD54F', '#F8BBD0', '#F48FB1', '#FFE082'];
-  let W, H, raf;
-  const resize = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
-  resize(); addEventListener('resize', resize);
-  const count = innerWidth < 600 ? 6 : 12; // ít, nhỏ: điểm xuyết chứ không che nội dung
+  let W, H, raf = 0, prev = 0, on = true;
+  const resize = () => { W = cv.width = hero.clientWidth * devicePixelRatio; H = cv.height = hero.clientHeight * devicePixelRatio; };
+  resize(); new ResizeObserver(resize).observe(hero);
+  const count = innerWidth < 600 ? 6 : 10; // ít, nhỏ: điểm xuyết chứ không che nội dung
   const make = (top) => ({
     x: Math.random() * W, y: top ? -20 : Math.random() * H, r: (3 + Math.random() * 2.5) * devicePixelRatio,
     vy: (0.3 + Math.random() * 0.45) * devicePixelRatio, sway: Math.random() * 6.28, rot: Math.random() * 6.28,
@@ -406,56 +477,140 @@ function petals() {
     for (let k = 0; k < 5; k++) { ctx.rotate(1.2566); ctx.beginPath(); ctx.ellipse(0, p.r * 0.55, p.r * 0.38, p.r * 0.6, 0, 0, 6.28); ctx.fill(); }
     ctx.fillStyle = '#C62828'; ctx.beginPath(); ctx.arc(0, 0, p.r * 0.18, 0, 6.28); ctx.fill(); ctx.restore();
   };
-  const tick = () => {
+  const tick = (t) => {
+    const k = Math.min(Math.max(0, t - prev) / 16.667, 3); prev = t; // theo thời gian thực: màn 120Hz không rơi nhanh gấp đôi
     ctx.clearRect(0, 0, W, H);
     for (const p of list) {
-      p.sway += 0.015; p.y += p.vy; p.x += Math.sin(p.sway) * 0.6 * devicePixelRatio; p.rot += p.vr;
+      p.sway += 0.015 * k; p.y += p.vy * k; p.x += Math.sin(p.sway) * 0.6 * devicePixelRatio * k; p.rot += p.vr * k;
       if (p.y > H + 20) Object.assign(p, make(true));
       drawPetal(p);
     }
     raf = requestAnimationFrame(tick);
   };
-  tick();
-  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden) tick(); });
+  // chỉ chạy khi phần đầu trang đang hiện và tab đang mở
+  const sync = () => { cancelAnimationFrame(raf); if (on && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(tick); } };
+  new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; sync(); }).observe(hero);
+  document.addEventListener('visibilitychange', sync);
 }
 
 /* ---------- Pháo hoa: trong header và 2 khoảng trống cạnh lưới sản phẩm ---------- */
-// spot(w, h) trả về tâm nổ [x, y] theo px CSS, hoặc null để bỏ lượt
-function fireworks(cv, watch, size, spot, colors) {
+// Quả pháo bay lên (kéo đuôi tàn lửa), lên tới đỉnh thì nổ. Vật lý tính theo khung 60fps, nhân hệ số k
+// theo thời gian thực nên màn 120Hz không chạy nhanh gấp đôi.
+// spot(w, h) trả về tâm nổ [x, y] theo px CSS, hoặc null để bỏ lượt. colors = [[quầng, lõi], …]; every = [min, max] ms giữa 2 lần tự bắn;
+// light = nền sáng (kem): tàn lửa dừng ở màu cam và không cộng sáng, vì trắng/vàng nhạt chìm vào nền.
+// Trả về launch([x, y] gốc, [x, y] đích, big) để bắn tay (trụ pháo).
+function fireworks(cv, watch, size, spot, colors, every = [2600, 4400], light = false) {
   const ctx = cv.getContext('2d');
-  const dpr = devicePixelRatio || 1;
-  const n = innerWidth < 600 ? 22 : 40; // ít hạt hơn trên điện thoại
-  let parts = [], raf = 0, visible = true, last = 0;
+  const dpr = Math.min(devicePixelRatio || 1, 2); // màn 3x vẽ bằng 2x: đỡ ~2 lần điểm ảnh, mắt không phân biệt được
+  const many = innerWidth < 600 ? 0.6 : 1; // ít hạt hơn trên điện thoại
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = () => colors[(Math.random() * colors.length) | 0];
+  let rockets = [], sparks = [], flashes = [], raf = 0, visible = true, prev = 0, next = 0;
   const resize = () => { const [w, h] = size(); cv.width = w * dpr; cv.height = h * dpr; };
   resize(); addEventListener('resize', resize);
+  new ResizeObserver(resize).observe(watch); // hero cao lên khi tên shop/font tải xong → canvas không bị kéo méo
 
-  const burst = () => {
-    const at = spot(cv.width / dpr, cv.height / dpr);
-    if (!at) return;
-    const [x, y] = [at[0] * dpr, at[1] * dpr];
-    const c = colors[(Math.random() * colors.length) | 0];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283, v = (1.2 + Math.random() * 1.6) * dpr;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c });
-    }
+  // Tàn lửa than/sắt (đuôi quả pháo, liễu rủ, lách tách) nguội dần theo đời hạt: trắng → vàng kim → cam → đỏ thẫm
+  const RAMP = [[150, 24, 8], [255, 96, 20], [255, 160, 50], [255, 208, 120], [255, 248, 230]].reduce((out, c, i, a) => {
+    if (i) for (let f = 0; f < 1; f += 0.125) out.push(`rgb(${c.map((v, n) => Math.round(a[i - 1][n] + (v - a[i - 1][n]) * f)).join()})`);
+    return out;
+  }, []).concat('rgb(255,248,230)');
+  const ember = (life) => RAMP[Math.max(0, Math.min(RAMP.length - 1, Math.round(life * (light ? 12 : RAMP.length - 1))))];
+  // col = [quầng, lõi] cho sao màu; null = tàn lửa than (màu theo nhiệt)
+  const spark = (x, y, vx, vy, col, o) => sparks.push({ x, y, vx, vy, col, life: 1, decay: 0.03, drag: 0.94, g: 0.01, w: 1.2, trail: 1, ...o });
+
+  // Bay từ (x, y) lên đúng đỉnh tại (tx, ty) sau t khung: vy0 = 2·Δy/t, giảm tốc đều g = -vy0/t
+  const launch = ([x, y], [tx, ty], big = false) => {
+    if (rockets.length >= 8 || sparks.length > 3000) return; // bấm/giữ Enter liên tục: chặn để không ì máy
+    [x, y, tx, ty] = [x * dpr, y * dpr, tx * dpr, ty * dpr];
+    const t = rnd(75, 100); // ≈ 1,3–1,7 giây bay lên
+    const vy = (2 * (ty - y)) / t;
+    rockets.push({ x, y, vx: (tx - x) / t, vy, g: -vy / t, big, col: pick() });
+    if (big) for (let i = 0; i < 16; i++) spark(x, y, rnd(-0.9, 0.9) * dpr, rnd(-2.6, -0.8) * dpr, null, { decay: rnd(0.03, 0.05) }); // lửa phụt ở miệng trụ
   };
-  const tick = (t) => {
-    if (t - last > 1400 + Math.random() * 900) { burst(); last = t; }
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.vy += 0.025 * dpr; p.vx *= 0.985; p.life -= 0.012;
-      ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.c;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8 * dpr, 0, 6.283); ctx.fill();
+
+  const burst = (x, y, col, big) => {
+    const type = ['peony', 'peony', 'ring', 'willow', 'crackle', 'glitter'][(Math.random() * 6) | 0];
+    const n = Math.round((type === 'ring' ? 60 : 100) * many * (big ? 1.5 : 1));
+    const speed = rnd(1.8, 2.4) * dpr * (big ? 1.25 : 1);
+    const gold = type === 'willow' || type === 'crackle'; // 2 kiểu này là tàn lửa than, không phải sao màu
+    const pistil = !gold && type !== 'ring' && Math.random() < 0.4 ? pick() : null; // nhụy: lõi trong khác màu, nở nhỏ hơn
+    const change = !gold && Math.random() < 0.3 ? pick() : null; // sao đổi màu giữa chừng
+    const tilt = rnd(0, 3.14), squash = rnd(0.3, 1); // vòng tròn nghiêng trong không gian 3D
+    for (let i = 0; i < n; i++) {
+      const inner = pistil && i % 10 < 3;
+      let vx, vy;
+      if (type === 'ring') {
+        const a = (i / n) * 6.283, rx = Math.cos(a) * speed, ry = Math.sin(a) * speed * squash;
+        vx = rx * Math.cos(tilt) - ry * Math.sin(tilt); vy = rx * Math.sin(tilt) + ry * Math.cos(tilt);
+      } else {
+        // hạt rải đều trên mặt cầu rồi chiếu xuống 2D → giữa dày, rìa sáng như pháo thật
+        const a = Math.random() * 6.283, s = speed * Math.sqrt(1 - rnd(-1, 1) ** 2) * rnd(0.92, 1.05) * (inner ? 0.45 : 1);
+        vx = Math.cos(a) * s; vy = Math.sin(a) * s;
+      }
+      spark(x, y, vx, vy, gold ? null : inner ? pistil : col, type === 'willow'
+        ? { decay: rnd(0.004, 0.0055), drag: 0.965, g: 0.018, w: 1.8, trail: 7 } // liễu rủ: tàn lâu, rơi chậm, đuôi dài
+        : { decay: rnd(0.0065, 0.009), drag: 0.98, g: 0.028, w: 2.2, trail: 4, crackle: type === 'crackle', glitter: type === 'glitter', next: inner ? null : change });
     }
-    parts = parts.filter((p) => p.life > 0);
+    flashes.push({ x, y, life: 1, r: speed * 45 });
+  };
+
+  const tick = (t) => {
+    const k = Math.min(Math.max(0, t - prev) / 16.667, 3); prev = t;
+    if (t >= next) {
+      next = t + rnd(every[0], every[1]);
+      const w = cv.width / dpr, h = cv.height / dpr, at = spot(w, h);
+      if (at) launch([at[0] + rnd(-40, 40), h + 10], at);
+    }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'; // nền tối: hạt chồng lên nhau sáng rực như ánh lửa
+    ctx.lineCap = 'round';
+
+    for (const f of flashes) { // chớp sáng lúc nổ
+      const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+      g.addColorStop(0, `rgba(255,236,200,${0.32 * f.life})`); g.addColorStop(1, 'rgba(255,236,200,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      f.life -= 0.07 * k;
+    }
+    flashes = flashes.filter((f) => f.life > 0);
+
+    for (const r of rockets) {
+      r.x += r.vx * k; r.y += r.vy * k; r.vy += r.g * k; r.vx += rnd(-0.02, 0.02) * dpr * k; // hơi lắc như pháo thật
+      // đuôi là tàn than vàng kim nguội dần (pháo thật không kéo đuôi màu), đầu trắng nóng
+      if (Math.random() < 0.9 * k) spark(r.x, r.y, rnd(-0.3, 0.3) * dpr, rnd(0.3, 1) * dpr, null, { life: rnd(0.6, 0.9), decay: rnd(0.025, 0.04) });
+      ctx.globalAlpha = 0.5; ctx.fillStyle = ember(0.7); ctx.beginPath(); ctx.arc(r.x, r.y, 3 * dpr, 0, 6.283); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = ember(1); ctx.beginPath(); ctx.arc(r.x, r.y, 1.4 * dpr, 0, 6.283); ctx.fill();
+      if (r.vy >= 0) { r.done = true; burst(r.x, r.y, r.col, r.big); }
+    }
+    rockets = rockets.filter((r) => !r.done);
+
+    for (const p of sparks) {
+      const d = p.drag ** k;
+      p.vx *= d; p.vy = p.vy * d + p.g * dpr * k; p.x += p.vx * k; p.y += p.vy * k; p.life -= p.decay * k;
+      if (p.crackle && !p.split && p.life < 0.35) { // nổ lách tách: tách thành tia trắng nhỏ
+        p.split = true;
+        for (let i = 0; i < 3; i++) spark(p.x, p.y, rnd(-1.2, 1.2) * dpr, rnd(-1.2, 1.2) * dpr, null, { life: 1, decay: 0.06, drag: 0.9 });
+      }
+      if (p.next && p.life < 0.5) { p.col = p.next; p.next = null; } // sao đổi màu: chuyển hẳn, không pha
+      // sáng hết cỡ tới nửa đời rồi tắt êm; riêng sao glitter nhấp nháy ở cuối
+      const fade = Math.min(1, p.life * 2.2);
+      const a = Math.max(0, p.glitter && p.life < 0.45 ? fade * (Math.random() < 0.45 ? 1 : 0.12) : fade);
+      const w = p.w * dpr * (0.5 + 0.5 * p.life), hot = p.col ? null : ember(p.life);
+      ctx.beginPath(); ctx.moveTo(p.x - p.vx * p.trail, p.y - p.vy * p.trail); ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = hot || p.col[0]; ctx.globalAlpha = a * 0.3; ctx.lineWidth = w * 3.4; ctx.stroke(); // quầng màu
+      ctx.strokeStyle = hot || p.col[1]; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.stroke(); // lõi nóng
+    }
+    sparks = sparks.filter((p) => p.life > 0);
+    ctx.globalCompositeOperation = 'source-over';
     raf = requestAnimationFrame(tick);
   };
   // chỉ chạy khi vùng theo dõi đang hiện trên màn hình và tab đang mở; dừng thì xoá hạt còn đọng
   const sync = () => {
     cancelAnimationFrame(raf);
-    if (visible && !document.hidden) raf = requestAnimationFrame(tick);
-    else { parts = []; ctx.clearRect(0, 0, cv.width, cv.height); }
+    if (visible && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(tick); }
+    else { rockets = []; sparks = []; flashes = []; ctx.clearRect(0, 0, cv.width, cv.height); }
   };
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(watch);
+  new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; sync(); }).observe(watch); // lấy trạng thái mới nhất
   document.addEventListener('visibilitychange', sync);
+  return launch;
 }

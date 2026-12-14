@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <canvas id="petals" aria-hidden="true"></canvas>
   <canvas id="side-fw" aria-hidden="true"></canvas>
 
   <div class="loader" id="loader" role="status"><div class="loader__env" aria-hidden="true"></div><span>Đang tải…</span></div>
 
   <header class="hero">
     <canvas id="fireworks" aria-hidden="true"></canvas>
+    <canvas id="petals" aria-hidden="true"></canvas>
     <div class="lights" id="lights" aria-hidden="true"></div>
 
     <!-- Cành đào -->
@@ -113,6 +113,27 @@
       </div>
     </div>
     <div class="hero__wave" aria-hidden="true"></div>
+
+    <!-- Trụ pháo hoa: bấm để bắn -->
+    <button class="cannon" id="cannon" type="button" aria-label="Bắn pháo hoa" title="Bấm để bắn pháo hoa">
+      <svg viewBox="0 0 44 76" aria-hidden="true">
+        <defs>
+          <linearGradient id="cn-body" x1="0" x2="1"><stop offset="0" stop-color="#6E0B0B"/><stop offset=".35" stop-color="#E53935"/><stop offset=".55" stop-color="#FF7A6B"/><stop offset="1" stop-color="#5E0909"/></linearGradient>
+          <linearGradient id="cn-gold" x1="0" x2="1"><stop offset="0" stop-color="#8A5A00"/><stop offset=".45" stop-color="#FFE08A"/><stop offset="1" stop-color="#7A4E00"/></linearGradient>
+        </defs>
+        <ellipse cx="22" cy="71" rx="20" ry="4.5" fill="#2A0505" opacity=".45"/>
+        <path d="M6 63h32l3 7H3z" fill="url(#cn-gold)"/>
+        <rect x="9" y="16" width="26" height="48" rx="2" fill="url(#cn-body)"/>
+        <rect x="9" y="22" width="26" height="4" fill="url(#cn-gold)"/>
+        <rect x="9" y="55" width="26" height="4" fill="url(#cn-gold)"/>
+        <path d="M22 31.5l4 8.5-4 8.5-4-8.5z" fill="#FFD54F"/><circle cx="22" cy="40" r="1.8" fill="#B71C1C"/>
+        <ellipse cx="22" cy="16" rx="13.5" ry="3.8" fill="url(#cn-gold)"/>
+        <ellipse cx="22" cy="16" rx="10.5" ry="2.5" fill="#2A0505"/>
+        <path d="M34 30c5-2 6-8 3-13" fill="none" stroke="#5D4037" stroke-width="1.5" stroke-linecap="round"/>
+        <g class="cannon__spark"><circle cx="37" cy="15.5" r="3.4" fill="#FFB300" opacity=".55"/><circle cx="37" cy="15.5" r="1.6" fill="#FFF8E1"/></g>
+      </svg>
+      <span class="cannon__tip">Bắn pháo hoa!</span>
+    </button>
   </header>
 
   <main id="mau" class="shop">
@@ -188,25 +209,19 @@
     <p class="empty" id="empty" hidden>Không có mẫu phù hợp. Thử bỏ bớt bộ lọc, hoặc <a class="js-messenger" href="#" target="_blank" rel="noopener">nhắn Messenger</a> để shop tư vấn nhé!</p>
   </main>
 
-  <section class="order">
-    <h2>Đặt lì xì chỉ trong 1 tin nhắn</h2>
-    <ol class="steps">
-      <li><b>1</b><span>Chọn mẫu ưng ý</span></li>
-      <li><b>2</b><span>Nhắn Messenger tên mẫu &amp; số lượng</span></li>
-      <li><b>3</b><span>Nhận hàng, đón Tết an khang</span></li>
-    </ol>
-    <div class="order__cta">
-      <a class="btn btn--messenger js-messenger" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg> Nhắn Messenger đặt hàng</a>
-      <a class="btn btn--call js-phone" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg> Gọi <span class="js-phone-num"></span></a>
-    </div>
-  </section>
-
   <footer class="footer">
-    <p class="footer__name" data-shop="name">Lì Xì An Khang</p>
-    <p data-shop="address"></p>
-    <p><a class="js-phone" href="#"><span data-shop="phone"></span></a></p>
-    <p><a class="footer__fb js-fb" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fb"/></svg> Facebook của shop</a></p>
-    <p class="footer__copy">Chúc Mừng Năm Mới · An Khang Thịnh Vượng</p>
+    <svg class="footer__mai footer__mai--l" viewBox="0 0 300 150" aria-hidden="true"><use href="#mai-branch"/></svg>
+    <svg class="footer__mai footer__mai--r" viewBox="0 0 300 150" aria-hidden="true"><use href="#mai-branch"/></svg>
+    <div class="footer__inner">
+      <p class="footer__name" data-shop="name">Lì Xì An Khang</p>
+      <p class="footer__wish">Chúc Mừng Năm Mới · An Khang Thịnh Vượng</p>
+      <div class="footer__links">
+        <a class="btn btn--ghost js-messenger" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-messenger"/></svg> Messenger</a>
+        <a class="btn btn--ghost js-fb" href="#" target="_blank" rel="noopener"><svg class="ico ico--brand" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fb"/></svg> Facebook</a>
+        <a class="btn btn--ghost js-phone" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-phone"/></svg> <span class="js-phone-num">Gọi ngay</span></a>
+      </div>
+      <p class="footer__copy">© 2027 <span data-shop="name">Lì Xì An Khang</span> · Xuân Đinh Mùi</p>
+    </div>
   </footer>
 
   <div class="fabs">
@@ -368,6 +383,15 @@
     <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></g></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M7 12h10M10 18h4"/></symbol>
+    <symbol id="mai-branch" viewBox="0 0 300 150">
+      <g stroke="url(#bark)" stroke-linecap="round" fill="none">
+        <path d="M300 22C262 28 228 40 196 58" stroke-width="7"/><path d="M196 58C162 77 128 88 92 88" stroke-width="5"/><path d="M92 88C66 88 42 82 16 70" stroke-width="3.5"/>
+        <g stroke-width="2.2"><path d="M236 40C232 28 226 18 216 10"/><path d="M196 58C200 74 198 88 190 100"/><path d="M150 80C146 66 140 56 130 48"/><path d="M110 88C108 102 102 112 92 120"/><path d="M60 84C54 74 46 66 36 60"/></g>
+      </g>
+      <g fill="#A3A33A"><use href="#ml" transform="translate(244 36) rotate(-140)"/><use href="#ml" transform="translate(186 70) rotate(120)"/><use href="#ml" transform="translate(120 84) rotate(-160)"/><use href="#ml" transform="translate(70 86) rotate(150)"/><use href="#ml" transform="translate(210 48) rotate(60)"/></g>
+      <use href="#mb" transform="translate(222 22) rotate(-20)"/><use href="#mb" transform="translate(200 86) rotate(10)"/><use href="#mb" transform="translate(138 58) rotate(-15)"/><use href="#mb" transform="translate(98 108) rotate(20)"/><use href="#mb" transform="translate(44 64) rotate(-30)"/><use href="#mb" transform="translate(250 36) rotate(-10)"/>
+      <use href="#mf" transform="translate(216 10) rotate(12) scale(.9)"/><use href="#mf" transform="translate(230 44) rotate(40) scale(1.05)"/><use href="#mf" transform="translate(190 100) rotate(20) scale(1)"/><use href="#mf" transform="translate(176 64) rotate(55) scale(.95)"/><use href="#mf" transform="translate(130 48) rotate(8) scale(1.1)"/><use href="#mf" transform="translate(146 86) rotate(33) scale(.85)"/><use href="#mf" transform="translate(92 120) rotate(60) scale(.95)"/><use href="#mf" transform="translate(104 90) rotate(25) scale(1)"/><use href="#mf" transform="translate(36 60) rotate(47) scale(.9)"/><use href="#mf" transform="translate(16 70) rotate(15) scale(.85)"/><use href="#mf" transform="translate(268 26) rotate(30) scale(.9)"/>
+    </symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 7H6"/></g></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>

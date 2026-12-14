@@ -1,11 +1,10 @@
 // Giỏ hàng + thanh toán. Đơn được gửi vào Google Sheets qua Google Apps Script (xem apps-script/Code.gs).
-import { tierFor, cartTotal, validPhone, formatVnd } from './parse.js';
+import { tierFor, cartTotal, validPhone, formatVnd, makeId, itemLine } from './parse.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KEY = 'lixi-cart', OKEY = 'lixi-order';
 const cfg = { orderUrl: '', qr: '' };
-// shortcut: lưu bản chụp bảng giá lúc thêm vào giỏ; shop đổi giá khi khách đang để giỏ thì giá cũ vẫn hiện — nâng cấp: tra lại theo products khi mở giỏ
 let items = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } })();
 // Giữ mã đơn qua lần tải lại: khách chuyển sang app ngân hàng, điện thoại có thể tải lại trang → mã đã ghi trong nội dung CK vẫn khớp
 let orderId = (() => { try { return localStorage.getItem(OKEY) || ''; } catch { return ''; } })();
@@ -35,18 +34,17 @@ export function toast(msg, el = $('#toast')) {
 
 export function addToCart(item, qty) {
   const it = items.find((i) => i.key === item.key);
-  if (it) it.qty += qty; else items.push({ ...item, qty });
+  if (it) Object.assign(it, item, { qty: it.qty + qty }); else items.push({ ...item, qty });
+  save();
+}
+
+// Giỏ lưu từ lần trước: lấy lại giá hiện tại (shop có thể vừa đổi giá ở admin), bỏ món đã ẩn / không còn giá
+export function repriceCart(tiersOf) {
+  items = items.flatMap((it) => { const t = tiersOf(it.key); return t ? [{ ...it, tiers: t }] : []; });
   save();
 }
 
 const line = (it) => { const t = tierFor(it.tiers, it.qty); return { price: t.set, sum: it.qty * t.set }; };
-
-function makeId() {
-  const d = new Date(), p = (n) => String(n).padStart(2, '0');
-  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const r = Array.from({ length: 4 }, () => abc[(Math.random() * abc.length) | 0]).join('');
-  return `LX-${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
-}
 
 /* ---------- Vẽ giỏ ---------- */
 function render() {
@@ -150,7 +148,7 @@ form.addEventListener('submit', async (e) => {
     id: orderId, name, phone: phone.replace(/[\s.-]/g, ''), note: $('#co-note').value.trim(),
     pay: bank ? 'Chuyển khoản trước' : 'Thanh toán khi nhận hàng (COD)',
     status: bank ? 'Khách báo đã CK – chờ shop đối chiếu' : 'Chờ shop gọi xác nhận',
-    items: items.map((it) => { const { price, sum } = line(it); return `• ${it.name}: ${it.qty} ${it.u} × ${formatVnd(price)} = ${formatVnd(sum)}`; }).join('\n'),
+    items: items.map((it) => itemLine(it.name, it.qty, it.u, line(it).price)).join('\n'),
     total: cartTotal(items), website: form.website.value,
   };
   if (o.website) return done(o); // bot điền trường bẫy: giả vờ thành công, không gửi
