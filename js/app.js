@@ -197,7 +197,40 @@ function bindSheet() {
   }, { passive: true });
   $('#close-filters').addEventListener('click', close);
   $('#apply').addEventListener('click', close);
-  $('#fbackdrop').addEventListener('click', close);
+  const backdrop = $('#fbackdrop');
+  backdrop.addEventListener('click', close);
+  // Vuốt xuống để đóng (như sheet iOS): chỉ khi nội dung sheet đang ở đầu. Sheet chạy theo ngón tay, nền mờ nhạt dần;
+  // thả quá 1/4 chiều cao hoặc vuốt nhanh thì đóng, không thì bật về. Lệch < 8px coi như chạm để không nuốt cú bấm chip.
+  let y0 = null, dy = 0, drag = false, lastY = 0, lastT = 0, v = 0;
+  panel.addEventListener('touchstart', (e) => {
+    y0 = desk.matches || panel.scrollTop > 0 ? null : e.touches[0].clientY;
+    drag = false; dy = 0; v = 0;
+  }, { passive: true });
+  panel.addEventListener('touchmove', (e) => {
+    if (y0 == null) return;
+    const y = e.touches[0].clientY;
+    if (!drag) {
+      if (Math.abs(y - y0) < 8) return;
+      if (y < y0) { y0 = null; return; } // kéo lên = cuộn nội dung như thường
+      drag = true; y0 = y; lastY = y; lastT = e.timeStamp;
+      panel.style.transition = backdrop.style.transition = 'none';
+    }
+    e.preventDefault();
+    v = (y - lastY) / Math.max(1, e.timeStamp - lastT); lastY = y; lastT = e.timeStamp;
+    dy = Math.max(0, y - y0);
+    panel.style.transform = `translateY(${dy}px)`;
+    backdrop.style.opacity = 1 - dy / panel.offsetHeight;
+  }, { passive: false });
+  const release = (e) => {
+    y0 = null;
+    if (!drag) return;
+    drag = false;
+    // bỏ style kéo tay → CSS chuyển tiếp từ chỗ đang thả về đóng (bỏ .is-open) hoặc về chỗ cũ
+    panel.style.transition = backdrop.style.transition = panel.style.transform = backdrop.style.opacity = '';
+    if (e.type === 'touchend' && (dy > panel.offsetHeight / 4 || v > 0.5)) close();
+  };
+  panel.addEventListener('touchend', release);
+  panel.addEventListener('touchcancel', release);
   panel.addEventListener('keydown', (e) => {
     if (!form.classList.contains('is-open')) return;
     if (e.key === 'Escape') return close();
@@ -298,8 +331,11 @@ $('#grid').addEventListener('click', (e) => {
   morph(openedImg, slideImg, () => openModal(c.p, c.img, c.v));
 });
 modal.addEventListener('click', (e) => {
-  if (e.target === modal || e.target.closest('.modal__close')) morph(slideImg(), () => openedImg, () => modal.close());
+  // mờ dần rồi mới đóng thật (CSS tắt mọi animation khi giảm chuyển động → đóng ngay, không chờ animationend)
+  if (e.target === modal || e.target.closest('.modal__close')) morph(slideImg(), () => openedImg, () => (reduceMotion ? modal.close() : modal.classList.add('closing')));
 });
+modal.addEventListener('animationend', (e) => { if (e.animationName === 'fade-out') modal.close(); });
+modal.addEventListener('close', () => modal.classList.remove('closing')); // đóng kiểu khác (Esc, Mua ngay) giữa chừng cũng không kẹt trạng thái
 
 /* Gallery: ảnh chính trượt (scroll-snap, vuốt được trên mobile) + dải ảnh nhỏ có mũi tên 2 đầu */
 const track = $('#m-track'), rail = $('#m-rail'), thumbs = $('#m-thumbs');
@@ -450,6 +486,7 @@ function openModal(p, start = 0, v = null) {
   $('#m-tags').innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join('');
   $('#m-desc').textContent = [v?.desc, p.desc].filter(Boolean).join('\n\n');
   setupCalc(p);
+  modal.classList.toggle('morph', document.documentElement.classList.contains('vt')); // morph() đã gắn .vt nếu đang bay ảnh
   modal.showModal(); // <dialog> tự giữ focus bên trong và đóng bằng Esc
   track.scrollLeft = 0; thumbs.scrollLeft = 0;
   cur = Math.min(start, total - 1);
